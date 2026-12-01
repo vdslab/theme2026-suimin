@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import FlavorDetail from "./components/FlavorDetail";
 import FlavorMatrix, {
   describeCell,
@@ -138,11 +138,27 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
 
 export default function FlavorExplorerPage() {
   const { data, attributes, error } = useFlavorData();
+  // Nothing is selected at first: the sunburst sits alone in the middle, and
+  // the detail slides in from the right once a flavor is chosen.
   const [selectedId, setSelectedId] = useState(null);
-  useEffect(() => {
-    if (data && !selectedId) setSelectedId(data.initialId);
-  }, [data, selectedId]);
   const node = data && selectedId ? data.nodes.get(selectedId) : null;
+  // Keep showing the last flavor while the panel slides out.
+  const lastNode = useRef(null);
+  if (node) lastNode.current = node;
+  const detailRef = useRef(null);
+  const open = Boolean(node);
+  const close = () => setSelectedId(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && setSelectedId(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  // On narrow screens the detail sits below the sunburst: bring it into view.
+  useEffect(() => {
+    if (selectedId && window.matchMedia("(max-width: 1023px)").matches)
+      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [selectedId]);
   // One flavor at a time: choosing the selected flavor again keeps it.
   const select = (id) => {
     if (data?.nodes.get(id)?.path.length) setSelectedId(id);
@@ -177,7 +193,7 @@ export default function FlavorExplorerPage() {
             </span>
             <span>焙煎所データ · {datasetLabel(data.datasetVersion)}</span>
           </div>
-          <div className="flavor-main">
+          <div className={`flavor-main${open ? " is-open" : ""}`}>
             <section className="flavor-card flavor-sunburst-card">
               <div className="flavor-section-heading flavor-network-heading">
                 <div>
@@ -195,13 +211,30 @@ export default function FlavorExplorerPage() {
               />
             </section>
             <section
+              ref={detailRef}
               className="flavor-card flavor-detail-card"
               aria-live="polite"
+              aria-hidden={!open}
+              inert={!open}
             >
-              <div className="flavor-section-heading">
+              <div className="flavor-section-heading flavor-detail-top">
                 <span>選んだ味</span>
+                <button
+                  type="button"
+                  className="flavor-detail-close"
+                  onClick={close}
+                  aria-label="詳細を閉じる"
+                >
+                  ×
+                </button>
               </div>
-              <FlavorDetail data={data} attributes={attributes} node={node} />
+              {lastNode.current && (
+                <FlavorDetail
+                  data={data}
+                  attributes={attributes}
+                  node={lastNode.current}
+                />
+              )}
             </section>
           </div>
           <MatrixSection

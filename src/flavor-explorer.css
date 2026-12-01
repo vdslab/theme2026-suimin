@@ -264,7 +264,15 @@
 .flavor-bean-translation-status:empty{display:none}
 
 /* --- 味を選ぶ（左）と選んだ味の詳細（右） --- */
-.flavor-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:4px}
+/* 最初はサンバーストだけを真ん中に。味を選ぶと、サンバーストが左に寄り、詳細が右から滑り込む */
+.flavor-main{position:relative;margin-top:4px;overflow-x:clip}
+.flavor-main>.flavor-sunburst-card{width:100%;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.flavor-main>.flavor-detail-card{position:absolute;top:0;right:0;bottom:0;width:calc(50% - 9px);overflow-y:auto;transform:translateX(calc(100% + 24px));opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s .45s}
+.flavor-main.is-open>.flavor-sunburst-card{width:calc(50% - 9px)}
+.flavor-main.is-open>.flavor-detail-card{transform:none;opacity:1;visibility:visible;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s,visibility 0s}
+.flavor-detail-top{display:flex;align-items:center;justify-content:space-between}
+.flavor-detail-close{border:0;background:#f2e8d8;color:#493426;width:28px;height:28px;border-radius:50%;font-size:16px;line-height:1;cursor:pointer}
+.flavor-detail-close:hover{background:#e6d6c0}
 .flavor-toggle-row{display:flex;flex-wrap:wrap;gap:8px}
 .flavor-view-toggle-btn[aria-pressed=true]{background:#6f4e37;color:#fff}
 .flavor-detail-card{display:flex;flex-direction:column;gap:12px;padding:20px}
@@ -310,7 +318,12 @@
 .flavor-footer p{margin:2px 0}
 
 @media(max-width:1023px){
-  .flavor-main{grid-template-columns:minmax(0,1fr)}
+  .flavor-main>.flavor-sunburst-card,.flavor-main.is-open>.flavor-sunburst-card{width:100%}
+  .flavor-main>.flavor-detail-card{position:static;width:auto;margin-top:18px;transform:none}
+  .flavor-main:not(.is-open)>.flavor-detail-card{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .flavor-main>.flavor-sunburst-card,.flavor-main>.flavor-detail-card,.flavor-main.is-open>.flavor-detail-card{transition:none}
 }
 
 /* 詳細と全体マップを縦に並べるので、ページは画面高に固定せずスクロールさせる */

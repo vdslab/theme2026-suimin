@@ -104,7 +104,12 @@ export default function SunburstFlavorChart({
   const selected = sunburstNodeForId(root, selectedIds.at(-1))?.data;
   return (
     <>
-      <nav className="flavor-breadcrumb" aria-label="選択中の味の階層">
+      {/* Hidden (not removed) before anything is chosen, so the wheel does not jump. */}
+      <nav
+        className="flavor-breadcrumb"
+        aria-label="選択中の味の階層"
+        style={selected ? undefined : { visibility: "hidden" }}
+      >
         <span>選択中</span>
         <ol>
           {selected?.path.map((name, index) => (
