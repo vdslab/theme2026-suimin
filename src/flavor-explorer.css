@@ -4,9 +4,6 @@
 .flavor-header h1{font-size:clamp(22px,2vw,28px);font-weight:650;letter-spacing:.04em;margin:4px 0 0;line-height:1.4}
 .flavor-header p,.flavor-section-heading p{font-size:12px;color:#79634f;line-height:1.8}
 .flavor-header a,.flavor-inspector a,.flavor-inspector button{color:#79502f;font-size:12px}
-.flavor-overview{display:flex;flex-wrap:wrap;gap:24px;padding:16px 0;border-top:1px solid #dccbb5;font-size:12px;color:#79634f}
-.flavor-overview b{font-size:20px;color:#493426;margin-right:6px}
-.flavor-overview>span:last-child{margin-left:auto;letter-spacing:.12em}
 .flavor-card{background:#fffbf3;border:1px solid #dccbb5;border-radius:18px;padding:24px;min-width:0;box-sizing:border-box}
 .flavor-section-heading h2,.flavor-bean-list-title{font-size:24px;margin:8px 0 4px;font-weight:600}
 .flavor-panel-network,.flavor-panel-beans{padding:20px}
@@ -76,8 +73,6 @@
   .flavor-header{align-items:flex-start}
   .flavor-card{padding:18px}
   .flavor-header a{white-space:nowrap}
-  .flavor-overview{gap:14px}
-  .flavor-overview>span:last-child{margin-left:0}
   .flavor-wheel-viewport{height:clamp(220px,58dvh,700px)}
   .flavor-explorer{padding:20px 12px}
   .flavor-header{margin-bottom:16px}
@@ -177,9 +172,7 @@
 /* 横並びではページ全体を画面高に収め、図と一覧に残りの高さを配分する。 */
 @media(min-width:1024px){
   .flavor-explorer{height:100dvh;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;padding:16px clamp(16px,2vw,36px)}
-  .flavor-header,.flavor-overview,.flavor-footer{flex-shrink:0}
-  .flavor-overview{align-items:center;padding:8px 0;gap:18px}
-  .flavor-overview b{font-size:17px}
+  .flavor-header,.flavor-footer{flex-shrink:0}
   .flavor-footer{margin-top:8px;line-height:1.5}
   .flavor-panels-viewport{flex:1;min-height:0}
   .flavor-panels-track{height:100%}
@@ -349,3 +342,7 @@
 .flavor-ring-scale{display:inline-flex;align-items:flex-end;gap:10px}
 .flavor-ring-scale>span{display:inline-flex;align-items:flex-end;gap:3px}
 .flavor-ring-scale b{display:inline-block;width:14px;background:#4f8a7a;border-radius:1px}
+.flavor-header-slim{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #dccbb5}
+.flavor-header-slim>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.flavor-header-slim h1{font-size:clamp(18px,1.6vw,22px);margin:0}
+.flavor-header-stats{font-size:12px;color:#79634f}

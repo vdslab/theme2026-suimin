@@ -177,10 +177,16 @@ export default function FlavorExplorerPage() {
   };
   return (
     <main className="flavor-explorer">
-      <header className="flavor-header">
+      {/* One slim line: title, the size of the data, and the way back. */}
+      <header className="flavor-header flavor-header-slim">
         <div>
-          <span className="flavor-eyebrow">コーヒー研究室</span>
           <h1>味から選ぶ産地と焙煎</h1>
+          {data && (
+            <span className="flavor-header-stats">
+              {data.beans.length.toLocaleString()} 件の豆 ·{" "}
+              {attributes.origins.length} 産地（{MIN_ORIGIN_BEANS}件以上）
+            </span>
+          )}
         </div>
         <a href="#map">地図に戻る ↗</a>
       </header>
@@ -190,16 +196,6 @@ export default function FlavorExplorerPage() {
         <p role="status">データを読み込んで味の階層を構築しています…</p>
       ) : (
         <>
-          <div className="flavor-overview">
-            <span>
-              <b>{data.beans.length.toLocaleString()}</b> タグ付き豆
-            </span>
-            <span>
-              <b>{attributes.origins.length}</b> 産地（{MIN_ORIGIN_BEANS}
-              件以上）
-            </span>
-            <span>焙煎所データ · {datasetLabel(data.datasetVersion)}</span>
-          </div>
           <div className={`flavor-main${open ? " is-open" : ""}`}>
             <section className="flavor-card flavor-sunburst-card">
               <div className="flavor-section-heading flavor-network-heading">
