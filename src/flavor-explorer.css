@@ -359,3 +359,6 @@
 .flavor-character-ring path{cursor:pointer}
 .flavor-ring-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#79634f;align-items:center}
 .flavor-ring-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.flavor-ring-scale{display:inline-flex;align-items:flex-end;gap:10px}
+.flavor-ring-scale>span{display:inline-flex;align-items:flex-end;gap:3px}
+.flavor-ring-scale b{display:inline-block;width:14px;background:#4f8a7a;border-radius:1px}

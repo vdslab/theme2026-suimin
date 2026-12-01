@@ -23,6 +23,12 @@ import {
 const RING_MAX = 30;
 const RING_GAP = 4;
 const RING_TOTAL_MAX = 30;
+const RING_MIN = 1.5;
+// Thickness in px (the SVG is drawn 1 unit = 1 px), shared with the legend.
+const ringThickness = (total) =>
+  RING_MIN +
+  (Math.min(total, RING_TOTAL_MAX) / RING_TOTAL_MAX) * (RING_MAX - RING_MIN);
+const RING_SAMPLES = [3, 10, 30];
 export const RING_COLORS = {
   origin: "#4f8a7a",
   roast: "#9a5a32",
@@ -75,11 +81,7 @@ export default function SunburstFlavorChart({
         const c = ringCharacter(n.data);
         if (!c) return [];
         const total = c.roast + c.origin;
-        const outer =
-          wheelRadius +
-          RING_GAP +
-          1.5 +
-          (Math.min(total, RING_TOTAL_MAX) / RING_TOTAL_MAX) * (RING_MAX - 1.5);
+        const outer = wheelRadius + RING_GAP + ringThickness(total);
         const share = (c.shareLo + c.shareHi) / 200;
         const mid = n.x0 + (n.x1 - n.x0) * (1 - share);
         const title = `${flavorName(n.data.name)}（${KIND_JA[c.kind]}）\n産地で説明できる ${c.origin}% ／ 焙煎で説明できる ${c.roast}%`;
@@ -262,7 +264,15 @@ export default function SunburstFlavorChart({
           <i style={{ background: RING_COLORS.weak }} />
           どこでも出会える
         </span>
-        <span>太いほど産地・焙煎度で決まりやすい</span>
+        <span className="flavor-ring-scale">
+          太さ＝決まりやすさ（焙煎＋産地）
+          {RING_SAMPLES.map((t) => (
+            <span key={t}>
+              <b style={{ height: ringThickness(t) }} />
+              {t}%
+            </span>
+          ))}
+        </span>
       </div>
     </>
   );
