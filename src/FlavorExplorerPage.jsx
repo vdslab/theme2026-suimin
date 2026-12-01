@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import FlavorCharacterMap from "./components/FlavorCharacterMap";
 import FlavorDetail from "./components/FlavorDetail";
 import FlavorMatrix, {
   describeCell,
@@ -185,7 +184,7 @@ export default function FlavorExplorerPage() {
                   <h2>味を選ぶ</h2>
                   <p>
                     内側から大分類 → 中分類 →
-                    細かい味。大まかな味だけを選んでもかまいません。
+                    細かい味。大まかな味だけを選んでもかまいません。外周の帯は、その味が産地で決まるか（緑）焙煎で決まるか（茶）を表します。
                   </p>
                 </div>
               </div>
@@ -205,20 +204,6 @@ export default function FlavorExplorerPage() {
               <FlavorDetail data={data} attributes={attributes} node={node} />
             </section>
           </div>
-          <section className="flavor-card flavor-character-card">
-            <div className="flavor-section-heading">
-              <span>味の性格マップ</span>
-              <h2>焙煎の味？産地の味？</h2>
-              <p>
-                その味に出会えるかを決めるのは、焙煎度か、産地か。点や名前を押すと上の詳細に切り替わります。
-              </p>
-            </div>
-            <FlavorCharacterMap
-              data={data}
-              selectedId={selectedId}
-              onSelect={selectAndShow}
-            />
-          </section>
           <MatrixSection
             data={data}
             attributes={attributes}

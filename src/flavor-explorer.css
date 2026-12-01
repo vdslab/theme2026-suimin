@@ -293,38 +293,7 @@
 .flavor-detail-more>div+div{margin-top:12px}
 
 /* 味の性格マップ */
-.flavor-character-card{margin-top:18px;padding:20px}
-.flavor-character-map{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:12px 28px;align-items:start;margin-top:12px}
-.flavor-character-map svg{width:100%;height:auto;display:block;font-family:Inter,"Noto Sans JP",sans-serif}
-.flavor-character-map>.flavor-note{grid-column:1/-1;margin:0}
-.flavor-character-map .zone{stroke:none}
-.flavor-character-map .zone-origin{fill:#e5efe9;fill-opacity:.55}
-.flavor-character-map .zone-roast{fill:#efe1d4;fill-opacity:.6}
-.flavor-character-map .zone-weak{fill:#eee6da;fill-opacity:.55}
-.flavor-character-map .rule{stroke:#b49c80;stroke-dasharray:4 4}
-.flavor-character-map .region{font-size:12px;font-weight:650;letter-spacing:.06em}
-.flavor-character-map .region-origin{fill:#2f5b50}
-.flavor-character-map .region-roast{fill:#6f3a1f}
-.flavor-character-map .region-weak{fill:#79634f;font-size:11px}
-.flavor-character-map .region-note{font-size:10.5px;fill:#79634f}
-.flavor-character-map .axis text{font-size:10px;fill:#79634f}
-.flavor-character-map .axis line,.flavor-character-map .axis-line{stroke:#cdb79b}
-.flavor-character-map .axis-title{font-size:11px;fill:#79634f}
-.flavor-character-map .label{font-size:10.5px;fill:#493426;pointer-events:none;paint-order:stroke;stroke:#fffbf3;stroke-width:3px}
-.flavor-character-map .label.active{font-weight:700;font-size:12.5px}
-.flavor-character-map .point{cursor:pointer;outline:none}
-.flavor-character-map .point:focus-visible circle{stroke:#6f4e37;stroke-width:3}
-.flavor-character-list{display:flex;flex-direction:column;gap:14px}
-.flavor-character-list h4{display:flex;align-items:center;gap:8px;margin:0 0 6px}
-.flavor-character-list h4 .flavor-kind{margin:0}
-.flavor-character-list h4 small{font-size:11px;color:#79634f}
-.flavor-character-list ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px}
-.flavor-character-list button{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#493426;background:none;border:1px solid transparent;border-radius:9999px;padding:2px 8px;cursor:pointer}
-.flavor-character-list button:hover{border-color:#dccbb5}
-.flavor-character-list button[aria-pressed="true"]{background:#493426;color:#fffbf3}
-.flavor-character-list i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .flavor-kind-both{background:#f2e8d8;color:#493426}
-@media(max-width:820px){.flavor-character-map{grid-template-columns:1fr}}
 
 /* 全体マップ */
 .flavor-matrix-card{margin-top:18px;display:flex;flex-direction:column;gap:12px}
