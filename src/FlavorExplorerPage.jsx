@@ -179,13 +179,10 @@ export default function FlavorExplorerPage() {
   return (
     <main className="flavor-explorer">
       {/* No page header: the page starts at 「味を選ぶ」. The title stays for
-          screen readers; the way back to the map sits in the card heading. */}
+          screen readers. */}
       <h1 className="flavor-visually-hidden">味から選ぶ産地と焙煎</h1>
       {error ? (
-        <>
-          <a href="#map">地図に戻る ↗</a>
-          <LoadError error={error} />
-        </>
+        <LoadError error={error} />
       ) : !data ? (
         <p role="status">データを読み込んで味の階層を構築しています…</p>
       ) : (
@@ -200,9 +197,6 @@ export default function FlavorExplorerPage() {
                     細かい味。大まかな味だけを選んでもかまいません。外周の帯は、その味が産地で決まるか（緑）焙煎で決まるか（茶）を表します。
                   </p>
                 </div>
-                <a href="#map" className="flavor-back-link">
-                  地図に戻る ↗
-                </a>
               </div>
               <SunburstFlavorChart
                 data={data}

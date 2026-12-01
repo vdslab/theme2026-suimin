@@ -27,7 +27,7 @@ npm run build    # 本番ビルド
 npm run preview  # ビルド結果のプレビュー
 ```
 
-フレーバー探索ページ（`#sunburst`）は、有料データから生成する `src/data/flavor_beans.json` を読み込みます。
+フレーバー探索ページ（トップページ。`#sunburst` でも開ける）は、有料データから生成する `src/data/flavor_beans.json` を読み込みます。
 初回と、データを更新したときは、先に次を実行してください（`data/private/` にデータの配置が必要です。[`data/private/README.md`](data/private/README.md) 参照）。
 
 ```bash

@@ -10,35 +10,33 @@ import FlavorMatrixPage from "./FlavorMatrixPage";
 import { useRecommendation } from "./hooks/useRecommendation";
 import { translateCountry } from "./lib/countryNames";
 
-// #sunburst: flavor explorer. #matrix / #matrix-plain: the whole map alone,
-// proposed and plain, for the evaluation.
-const FLAVOR_ROUTES = ["#sunburst", "#matrix", "#matrix-plain"];
-const flavorRoute = () =>
-  FLAVOR_ROUTES.includes(window.location.hash) ? window.location.hash : null;
+// The flavor explorer is the top page. #map: the earlier world map (no longer
+// linked). #matrix / #matrix-plain: the whole map alone, proposed and plain,
+// for the evaluation. #sunburst still opens the explorer for old links.
+const route = () => window.location.hash;
 
 function App() {
-  const [flavorView, setFlavorView] = useState(flavorRoute);
+  const [hash, setHash] = useState(route);
   useEffect(() => {
-    const update = () => setFlavorView(flavorRoute());
+    const update = () => setHash(route());
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  if (flavorView === "#matrix") return <FlavorMatrixPage variant="proposed" />;
-  if (flavorView === "#matrix-plain")
-    return <FlavorMatrixPage variant="plain" />;
-  return flavorView ? (
-    <FlavorExplorerPage />
-  ) : (
-    <>
-      <a
-        href="#sunburst"
-        className="fixed bottom-5 left-5 z-50 rounded-full bg-[#6f4e37] px-5 py-3 text-sm text-white shadow-lg"
-      >
-        味から産地と焙煎を探す ↗
-      </a>
-      <CoffeeMapApp />
-    </>
-  );
+  if (hash === "#matrix") return <FlavorMatrixPage variant="proposed" />;
+  if (hash === "#matrix-plain") return <FlavorMatrixPage variant="plain" />;
+  if (hash === "#map")
+    return (
+      <>
+        <a
+          href="#/"
+          className="fixed bottom-5 left-5 z-50 rounded-full bg-[#6f4e37] px-5 py-3 text-sm text-white shadow-lg"
+        >
+          味から産地と焙煎を探す ↗
+        </a>
+        <CoffeeMapApp />
+      </>
+    );
+  return <FlavorExplorerPage />;
 }
 
 function CoffeeMapApp() {
