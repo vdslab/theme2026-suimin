@@ -12,6 +12,7 @@ import {
   shareBy,
   shareByOriginRoast,
 } from "../lib/flavorStats";
+import FlavorCharacterMap from "./FlavorCharacterMap";
 
 export const ROAST_COLORS = {
   light: "#D49A5A",
@@ -264,7 +265,7 @@ function OriginRoastChart({ cross }) {
 const ROAST_NOTE =
   "焙煎度が書かれた豆（全体の約4割）の中での値。チョコ系が多い店ほど焙煎度を書いているため、全体の割合としては偏っている。";
 
-export default function FlavorDetail({ data, attributes, node }) {
+export default function FlavorDetail({ data, attributes, node, onSelect }) {
   const stats = useMemo(() => {
     if (!node) return null;
     return {
@@ -363,13 +364,20 @@ export default function FlavorDetail({ data, attributes, node }) {
           label={`10袋中${formatBags(pick ? pick.p : stats.origin.base)}袋`}
         />
         <p className="flavor-detail-note">
-          {pick
-            ? `${levelLabel(pick.level)}の豆を10袋買うと、${name}の味が書かれた豆は${formatBags(pick.p)}袋（95%の範囲 ${formatBags(pick.lo)}〜${formatBags(pick.hi)}袋）。`
-            : ""}
           全体の平均は10袋中{formatBags(stats.origin.base)}袋。
         </p>
       </div>
       {primary}
+      {kind && (
+        <details className="flavor-detail-more">
+          <summary>なぜ「{KIND_JA[kind]}」なのか</summary>
+          <FlavorCharacterMap
+            data={data}
+            selectedId={node.id}
+            onSelect={onSelect}
+          />
+        </details>
+      )}
       <details className="flavor-detail-more">
         <summary>{primary ? "ほかの見方" : "産地・焙煎度ごとに見る"}</summary>
         {Object.entries(secondary).map(([key, chart]) => (
@@ -377,8 +385,7 @@ export default function FlavorDetail({ data, attributes, node }) {
         ))}
       </details>
       <p className="flavor-detail-note">
-        点は「10袋中何袋」、横線は95%の範囲、点線は全体の平均。薄い行は件数が少ない（30袋未満）か、範囲が広く確かでない。値は店の説明文に「
-        {name}」の味が書かれた豆の割合です。
+        点は10袋中何袋、横線は95%の範囲、点線は全体の平均。薄い行は確かでない値です。
       </p>
     </div>
   );
