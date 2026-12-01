@@ -329,8 +329,8 @@
 /* 詳細と全体マップを縦に並べるので、ページは画面高に固定せずスクロールさせる */
 @media(min-width:1024px){
   .flavor-explorer{height:auto;min-height:100dvh;display:block;padding:24px clamp(16px,2vw,36px)}
-  /* 何も選んでいないときは、画面に収まるいっぱいまで大きく。詳細が開いたら縮める */
-  .flavor-main .flavor-wheel-viewport{flex:none;height:clamp(480px,calc(100dvh - 285px),1000px);transition:height .45s cubic-bezier(.2,.8,.2,1)}
+  /* 何も選んでいないときは表示エリアごと大きく（画面からはみ出してもよい）。詳細が開いたら縮める */
+  .flavor-main .flavor-wheel-viewport{flex:none;height:clamp(600px,92dvh,1100px);transition:height .45s cubic-bezier(.2,.8,.2,1)}
   .flavor-main.is-open .flavor-wheel-viewport{height:clamp(420px,62dvh,720px)}
   /* 閉じているときは横が空くので、凡例はサンバーストの左下に重ねて高さを空ける */
   .flavor-main>.flavor-sunburst-card{position:relative}

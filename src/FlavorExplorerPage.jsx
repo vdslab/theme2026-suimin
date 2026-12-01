@@ -154,10 +154,14 @@ export default function FlavorExplorerPage() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-  // On narrow screens the detail sits below the sunburst: bring it into view.
+  // Bring the top of the detail into view: on narrow screens it sits below the
+  // sunburst, and on wide ones the large wheel may have been scrolled past it.
   useEffect(() => {
-    if (selectedId && window.matchMedia("(max-width: 1023px)").matches)
-      detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const el = detailRef.current;
+    if (!selectedId || !el) return;
+    const narrow = window.matchMedia("(max-width: 1023px)").matches;
+    if (narrow || el.getBoundingClientRect().top < 0)
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [selectedId]);
   // One flavor at a time: choosing the selected flavor again keeps it.
   const select = (id) => {
