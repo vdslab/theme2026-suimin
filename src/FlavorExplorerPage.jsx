@@ -200,6 +200,7 @@ export default function FlavorExplorerPage() {
               </div>
               <SunburstFlavorChart
                 data={data}
+                attributes={attributes}
                 selectedIds={selectedId ? [selectedId] : []}
                 onSelect={toggle}
               />
