@@ -356,3 +356,6 @@
 .flavor-matrix-highlights{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .flavor-matrix-highlights li{font-size:12.5px;background:#f2e8d8;border-radius:9999px;padding:4px 14px;color:#493426}
 .flavor-matrix-highlights b{font-weight:650}
+.flavor-character-ring path{cursor:pointer}
+.flavor-ring-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#79634f;align-items:center}
+.flavor-ring-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
