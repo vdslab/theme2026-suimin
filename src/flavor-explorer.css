@@ -1,4 +1,4 @@
-.flavor-explorer{min-height:100dvh;background:#f6f0e5;color:#493426;padding:36px clamp(16px,3vw,52px);font-family:Inter,"Noto Sans JP",sans-serif;overflow-x:hidden}
+.flavor-explorer{min-height:100dvh;background:#f6f0e5;color:#493426;padding:36px clamp(16px,3vw,52px);font-family:"Yusei Magic","Noto Sans JP",sans-serif;overflow-x:hidden}
 .flavor-header{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:12px}
 .flavor-eyebrow,.flavor-section-heading>span{font-size:11px;letter-spacing:.18em;color:#806047}
 .flavor-header h1{font-size:clamp(22px,2vw,28px);font-weight:650;letter-spacing:.04em;margin:4px 0 0;line-height:1.4}
@@ -32,7 +32,7 @@
 .flavor-sunburst-card .flavor-note{margin:0}
 
 .flavor-wheel-viewport{height:clamp(220px,65dvh,780px);max-height:none;min-width:0;overflow:auto;position:relative;background:radial-gradient(circle,#f2e8d855,transparent 72%);border-radius:12px;scrollbar-width:thin}
-.flavor-wheel-viewport .flavor-wheel{display:block;max-width:none;max-height:none;margin:0;font-family:Inter,"Noto Sans JP",sans-serif;flex-shrink:0}
+.flavor-wheel-viewport .flavor-wheel{display:block;max-width:none;max-height:none;margin:0;font-family:"Yusei Magic","Noto Sans JP",sans-serif;flex-shrink:0}
 .flavor-wheel-caption{min-height:0;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;padding:9px 12px;background:#f2e8d8;border-radius:8px;font-size:12px;display:flex;overflow-wrap:anywhere}
 .flavor-wheel-caption span{white-space:nowrap;font-size:11px;color:#79634f}
 
@@ -284,7 +284,7 @@
 .flavor-bags{display:flex;gap:5px;flex-wrap:wrap}
 .flavor-detail-note{font-size:10px;line-height:1.8;color:#79634f;margin:0}
 .flavor-detail-block h3{font-size:13px;font-weight:600;margin:0 0 4px}
-.flavor-bag-chart{width:100%;height:auto;display:block;font-family:Inter,"Noto Sans JP",sans-serif}
+.flavor-bag-chart{width:100%;height:auto;display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
 .flavor-bag-chart .label{font-size:11px;fill:#493426}
 .flavor-bag-chart .value,.flavor-bag-chart .tick{font-size:10px;fill:#79634f}
 .flavor-roast-key{display:inline-flex;gap:10px;margin-right:8px}
@@ -299,7 +299,7 @@
 /* 全体マップ */
 .flavor-matrix-card{margin-top:18px;display:flex;flex-direction:column;gap:12px}
 .flavor-matrix-scroll{overflow-x:auto;scrollbar-width:thin;border-radius:12px;background:radial-gradient(ellipse at center,#f2e8d855,transparent 72%)}
-.flavor-matrix{display:block;font-family:Inter,"Noto Sans JP",sans-serif}
+.flavor-matrix{display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
 .flavor-matrix .col{font-size:11px;fill:#79634f}
 .flavor-matrix .row{font-size:11px;fill:#493426}
 .flavor-matrix .row.active{font-weight:700}
@@ -307,7 +307,7 @@
 .flavor-matrix-readout{font-size:12px;color:#624833;min-height:1.8em;margin:0;padding:8px 12px;background:#f2e8d8;border-radius:8px}
 .flavor-matrix-key{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end}
 .flavor-matrix-key .flavor-note{margin:0;max-width:70ch;flex:1 1 260px}
-.flavor-matrix-key .leg{font-size:10px;fill:#79634f;font-family:Inter,"Noto Sans JP",sans-serif}
+.flavor-matrix-key .leg{font-size:10px;fill:#79634f;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
 .flavor-footer p{margin:2px 0}
 
 @media(max-width:1023px){
