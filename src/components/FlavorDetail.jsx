@@ -12,7 +12,6 @@ import {
   shareBy,
   shareByOriginRoast,
 } from "../lib/flavorStats";
-import FlavorCharacterMap from "./FlavorCharacterMap";
 
 export const ROAST_COLORS = {
   light: "#D49A5A",
@@ -265,7 +264,7 @@ function OriginRoastChart({ cross }) {
 const ROAST_NOTE =
   "焙煎度が書かれた豆（全体の約4割）の中での値。チョコ系が多い店ほど焙煎度を書いているため、全体の割合としては偏っている。";
 
-export default function FlavorDetail({ data, attributes, node, onSelect }) {
+export default function FlavorDetail({ data, attributes, node }) {
   const stats = useMemo(() => {
     if (!node) return null;
     return {
@@ -368,16 +367,6 @@ export default function FlavorDetail({ data, attributes, node, onSelect }) {
         </p>
       </div>
       {primary}
-      {kind && (
-        <details className="flavor-detail-more">
-          <summary>なぜ「{KIND_JA[kind]}」なのか</summary>
-          <FlavorCharacterMap
-            data={data}
-            selectedId={node.id}
-            onSelect={onSelect}
-          />
-        </details>
-      )}
       <details className="flavor-detail-more">
         <summary>{primary ? "ほかの見方" : "産地・焙煎度ごとに見る"}</summary>
         {Object.entries(secondary).map(([key, chart]) => (

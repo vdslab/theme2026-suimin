@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import FlavorCharacterMap from "./components/FlavorCharacterMap";
 import FlavorDetail from "./components/FlavorDetail";
 import FlavorMatrix, {
   describeCell,
@@ -147,6 +148,11 @@ export default function FlavorExplorerPage() {
   const select = (id) => {
     if (data?.nodes.get(id)?.path.length) setSelectedId(id);
   };
+  // From the blocks below the detail: select, then bring the answer into view.
+  const selectAndShow = (id) => {
+    select(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
   return (
     <main className="flavor-explorer">
       <header className="flavor-header">
@@ -196,22 +202,28 @@ export default function FlavorExplorerPage() {
               <div className="flavor-section-heading">
                 <span>選んだ味</span>
               </div>
-              <FlavorDetail
-                data={data}
-                attributes={attributes}
-                node={node}
-                onSelect={select}
-              />
+              <FlavorDetail data={data} attributes={attributes} node={node} />
             </section>
           </div>
+          <section className="flavor-card flavor-character-card">
+            <div className="flavor-section-heading">
+              <span>味の性格マップ</span>
+              <h2>焙煎の味？産地の味？</h2>
+              <p>
+                その味に出会えるかを決めるのは、焙煎度か、産地か。点や名前を押すと上の詳細に切り替わります。
+              </p>
+            </div>
+            <FlavorCharacterMap
+              data={data}
+              selectedId={selectedId}
+              onSelect={selectAndShow}
+            />
+          </section>
           <MatrixSection
             data={data}
             attributes={attributes}
             selectedId={selectedId}
-            onSelect={(id) => {
-              select(id);
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }}
+            onSelect={selectAndShow}
           />
           <FlavorCredits
             version={data.datasetVersion}
