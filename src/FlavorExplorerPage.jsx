@@ -163,6 +163,9 @@ export default function FlavorExplorerPage() {
   const select = (id) => {
     if (data?.nodes.get(id)?.path.length) setSelectedId(id);
   };
+  // On the sunburst, choosing the open flavor again closes the detail and
+  // brings the wheel back to the middle.
+  const toggle = (id) => (id === selectedId ? close() : select(id));
   // From the blocks below the detail: select, then bring the answer into view.
   const selectAndShow = (id) => {
     select(id);
@@ -207,7 +210,7 @@ export default function FlavorExplorerPage() {
               <SunburstFlavorChart
                 data={data}
                 selectedIds={selectedId ? [selectedId] : []}
-                onSelect={select}
+                onSelect={toggle}
               />
             </section>
             <section
