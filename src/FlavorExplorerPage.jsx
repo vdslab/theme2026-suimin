@@ -18,9 +18,10 @@ export const datasetLabel = (version) => {
   return m ? `${y}年${Number(m)}月` : "";
 };
 
-export function FlavorCredits({ version, products, rows }) {
+export function FlavorCredits({ version, products, rows, summary }) {
   return (
     <footer className="flavor-footer">
+      {summary && <p>{summary}</p>}
       <p>
         Data: RoasterDB (DataEngineered)
         {datasetLabel(version) ? `, ${datasetLabel(version)}取得` : ""}
@@ -177,21 +178,14 @@ export default function FlavorExplorerPage() {
   };
   return (
     <main className="flavor-explorer">
-      {/* One slim line: title, the size of the data, and the way back. */}
-      <header className="flavor-header flavor-header-slim">
-        <div>
-          <h1>味から選ぶ産地と焙煎</h1>
-          {data && (
-            <span className="flavor-header-stats">
-              {data.beans.length.toLocaleString()} 件の豆 ·{" "}
-              {attributes.origins.length} 産地（{MIN_ORIGIN_BEANS}件以上）
-            </span>
-          )}
-        </div>
-        <a href="#map">地図に戻る ↗</a>
-      </header>
+      {/* No page header: the page starts at 「味を選ぶ」. The title stays for
+          screen readers; the way back to the map sits in the card heading. */}
+      <h1 className="flavor-visually-hidden">味から選ぶ産地と焙煎</h1>
       {error ? (
-        <LoadError error={error} />
+        <>
+          <a href="#map">地図に戻る ↗</a>
+          <LoadError error={error} />
+        </>
       ) : !data ? (
         <p role="status">データを読み込んで味の階層を構築しています…</p>
       ) : (
@@ -206,6 +200,9 @@ export default function FlavorExplorerPage() {
                     細かい味。大まかな味だけを選んでもかまいません。外周の帯は、その味が産地で決まるか（緑）焙煎で決まるか（茶）を表します。
                   </p>
                 </div>
+                <a href="#map" className="flavor-back-link">
+                  地図に戻る ↗
+                </a>
               </div>
               <SunburstFlavorChart
                 data={data}
@@ -250,6 +247,7 @@ export default function FlavorExplorerPage() {
             version={data.datasetVersion}
             products={data.totalProducts}
             rows={data.totalRows}
+            summary={`味タグの付いた豆 ${data.beans.length.toLocaleString()}件・${attributes.origins.length}産地（${MIN_ORIGIN_BEANS}件以上の産地だけを表示）`}
           />
         </>
       )}
