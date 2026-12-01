@@ -12,7 +12,6 @@ import {
   shareBy,
   shareByOriginRoast,
 } from "../lib/flavorStats";
-import FlavorOriginMap from "./FlavorOriginMap";
 
 export const ROAST_COLORS = {
   light: "#D49A5A",
@@ -301,11 +300,6 @@ export default function FlavorDetail({ data, attributes, node }) {
   const originChart = (
     <section className="flavor-detail-block">
       <h3>産地ごと</h3>
-      <FlavorOriginMap rows={originRows} base={stats.origin.base} />
-      <p className="flavor-detail-note">
-        円が大きいほど、その産地の豆に{name}
-        の味が多く書かれています（茶は平均より多い、青緑は少ない、薄い円は件数が少なく確かでない）。
-      </p>
       <BagChart rows={originRows} base={stats.origin.base} />
     </section>
   );
@@ -369,9 +363,6 @@ export default function FlavorDetail({ data, attributes, node }) {
           label={`10袋中${formatBags(pick ? pick.p : stats.origin.base)}袋`}
         />
         <p className="flavor-detail-note">
-          {pick
-            ? `${levelLabel(pick.level)}の豆を10袋買うと、${name}の味が書かれた豆は${formatBags(pick.p)}袋（95%の範囲 ${formatBags(pick.lo)}〜${formatBags(pick.hi)}袋）。`
-            : ""}
           全体の平均は10袋中{formatBags(stats.origin.base)}袋。
         </p>
       </div>
@@ -383,8 +374,7 @@ export default function FlavorDetail({ data, attributes, node }) {
         ))}
       </details>
       <p className="flavor-detail-note">
-        点は「10袋中何袋」、横線は95%の範囲、点線は全体の平均。薄い行は件数が少ない（30袋未満）か、範囲が広く確かでない。値は店の説明文に「
-        {name}」の味が書かれた豆の割合です。
+        点は10袋中何袋、横線は95%の範囲、点線は全体の平均。薄い行は確かでない値です。
       </p>
     </div>
   );

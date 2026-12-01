@@ -131,7 +131,6 @@ export function shareByOriginRoast(data, attributes, node) {
 // How much roast and origin each explain a flavor (posts 9160 / roast_origin.csv).
 const characters = new Map(characterRows.map((r) => [pathId(r.path), r]));
 export const flavorCharacter = (id) => characters.get(id) ?? null;
-export const characterList = () => characterRows;
 export const KIND_JA = {
   origin: "産地で決まる味",
   roast: "焙煎で決まる味",

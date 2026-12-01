@@ -4,10 +4,12 @@
 import { wilson } from "./flavorStats.js";
 import { cutTree, reorder } from "./reorder.js";
 
+// Red (more than average) to blue (less), the ends of ColorBrewer RdBu; very
+// uncertain cells are a plain grey so they read as "no answer", not as a value.
 export const MATRIX_COLORS = {
-  hi: "#A8452A",
-  lo: "#3F7A80",
-  neutral: "#E1D3BF",
+  hi: "#B2182B",
+  lo: "#2166AC",
+  neutral: "#DCD8D2",
   surface: "#FFFBF3",
 };
 
