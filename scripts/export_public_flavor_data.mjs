@@ -6,12 +6,17 @@
 // displays, for products that carry flavor tags. Seller descriptions (tasting_notes_raw)
 // are deliberately left out; `npm run dev` adds them locally from the private JSON.
 //
+// Mis-extracted tags (honey process, the coffee cherry, orange blossom, …) are
+// dropped with the same rules as scripts/flavor_analysis.py (src/lib/flavorCorrections.js).
+//
 // Usage: npm run export:flavor-data
+//        ROASTERDB_VERSION=2026.10 npm run export:flavor-data   (another snapshot)
 import { readFile, writeFile } from "node:fs/promises";
 import { csvParse } from "d3-dsv";
+import { keepTag } from "../src/lib/flavorCorrections.js";
 import { aggregateFlavorRows } from "../src/lib/flavorData.js";
 
-const VERSION = "2026.11";
+const VERSION = process.env.ROASTERDB_VERSION || "2026.11";
 const source = new URL(
   `../data/private/roasterdb/${VERSION}/roasterdb_export.csv`,
   import.meta.url,
@@ -35,9 +40,27 @@ const FIELDS = [
 ];
 
 const csv = await readFile(source, "utf8");
-const { beans, totalRows, totalProducts } = aggregateFlavorRows(
-  csvParse(csv.replace(/^﻿/, "")),
+const rows = csvParse(csv.replace(/^﻿/, ""));
+
+// The correction rules read the description. Some snapshots (2026.10) leave
+// it out of the CSV, so take it from the JSON export of the same snapshot;
+// without it every Honey tag would be dropped and no other tag would be.
+if (!rows.columns.includes("tasting_notes_raw")) {
+  const products = JSON.parse(
+    await readFile(new URL("roasterdb_export.json", source), "utf8"),
+  );
+  const key = (r) => JSON.stringify([r.source_roaster, r.product_id]);
+  const notes = new Map(products.map((r) => [key(r), r.tasting_notes_raw]));
+  const missing = rows.filter((r) => !notes.has(key(r))).length;
+  if (missing) throw new Error(`${missing} CSV rows have no JSON description`);
+  for (const r of rows) r.tasting_notes_raw = notes.get(key(r)) ?? "";
+}
+
+const { beans, totalRows, totalProducts, dropped } = aggregateFlavorRows(
+  rows,
+  keepTag,
 );
+console.log("dropped mis-extracted tags (CSV rows):", dropped);
 
 const publicBeans = beans
   .filter((bean) => bean.paths.length)
