@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 // build (src/data/flavor_beans.json); `npm run dev` overlays them locally.
 const jsonPath = fileURLToPath(
   new URL(
-    "./data/private/roasterdb/2026.10/roasterdb_export.json",
+    "./data/private/roasterdb/2026.12/roasterdb_export.json",
     import.meta.url,
   ),
 );

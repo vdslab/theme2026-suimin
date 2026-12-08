@@ -16,7 +16,7 @@ import { csvParse } from "d3-dsv";
 import { keepTag } from "../src/lib/flavorCorrections.js";
 import { aggregateFlavorRows } from "../src/lib/flavorData.js";
 
-const VERSION = process.env.ROASTERDB_VERSION || "2026.11";
+const VERSION = process.env.ROASTERDB_VERSION || "2026.12";
 const source = new URL(
   `../data/private/roasterdb/${VERSION}/roasterdb_export.csv`,
   import.meta.url,

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { FLAVOR_JA } from '../src/lib/flavorJapanese.js';
 import { buildFlavorData, buildFlavorNetwork, MAX_BEANS, MAX_FLAVORS } from '../src/lib/flavorData.js';
 
-const data = buildFlavorData(readFileSync(new URL('../data/private/roasterdb/2026.10/roasterdb_export.csv', import.meta.url), 'utf8'));
+const data = buildFlavorData(readFileSync(new URL('../data/private/roasterdb/2026.12/roasterdb_export.csv', import.meta.url), 'utf8'));
 assert.ok(data.initialId, 'CSV must have tagged beans');
 for (const node of data.nodes.values()) {
   if (node.path.length) assert.ok(FLAVOR_JA[node.name], `日本語訳がありません: ${node.name}`);
