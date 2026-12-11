@@ -9,7 +9,7 @@ import OriginDetail from "./components/OriginDetail";
 import SunburstFlavorChart from "./components/SunburstFlavorChart";
 import { useFlavorData } from "./hooks/useFlavorData";
 import { translateCountry } from "./lib/countryNames";
-import { flavorName } from "./lib/flavorJapanese";
+import { flavorNodeName } from "./lib/flavorJapanese";
 import { matrixHighlights } from "./lib/flavorMatrix";
 import { formatBags, MIN_ORIGIN_BEANS } from "./lib/flavorStats";
 import "./flavor-explorer.css";
@@ -72,7 +72,7 @@ export function MatrixHighlights({ matrix }) {
       {items.map((c) => (
         <li key={`${c.i}-${c.j}`}>
           <b>{translateCountry(matrix.origins[c.j])}</b>の豆は、
-          <b>{flavorName(matrix.rows[c.i].name)}</b>
+          <b>{flavorNodeName(matrix.rows[c.i].path)}</b>
           の味が書かれた豆が平均の{c.ratio.toFixed(1)}倍（10袋中
           {formatBags(c.p)}袋）
         </li>

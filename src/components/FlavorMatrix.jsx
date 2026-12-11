@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { translateCountry } from "../lib/countryNames";
 import { getFlavorColor } from "../lib/flavorColorUtils";
-import { flavorName } from "../lib/flavorJapanese";
+import { flavorNodeName } from "../lib/flavorJapanese";
 import {
   buildMatrix,
   matrixGroupNotes,
@@ -60,7 +60,7 @@ export function useFlavorMatrix(data, attributes, level = "mid") {
   }, [data, attributes, level]);
 }
 
-const rowLabel = (node) => flavorName(node.name);
+const rowLabel = (node) => flavorNodeName(node.path);
 
 export function MatrixLegend({ color }) {
   if (color === "plain") {

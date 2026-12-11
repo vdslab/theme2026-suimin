@@ -1,6 +1,6 @@
 import { translateCountry } from "../lib/countryNames";
 import { getFlavorColor } from "../lib/flavorColorUtils";
-import { flavorName } from "../lib/flavorJapanese";
+import { flavorNodeName } from "../lib/flavorJapanese";
 import { UNCERTAINTY_JA, vsupColor, vsupValue } from "../lib/flavorMatrix";
 import { formatBags } from "../lib/flavorStats";
 
@@ -32,7 +32,7 @@ function standouts(items, more) {
     )
     .sort((a, b) => (more ? b.cell.v - a.cell.v : a.cell.v - b.cell.v))
     .slice(0, 3)
-    .map((d) => flavorName(d.node.name));
+    .map((d) => flavorNodeName(d.node.path));
 }
 
 // One origin seen across every flavor in the table: how many times the
@@ -101,7 +101,7 @@ export default function OriginDetail({
       {f && (
         <div className="flavor-origin-focus">
           <p>
-            {name} × <b>{flavorName(f.node.name)}</b>：
+            {name} × <b>{flavorNodeName(f.node.path)}</b>：
             {f.cell.t.toLocaleString()}
             袋中{f.cell.k}袋（10袋中{formatBags(f.cell.p)}
             袋）。全体の平均（10袋中
@@ -110,7 +110,7 @@ export default function OriginDetail({
           </p>
           {onSelectFlavor && (
             <button type="button" onClick={() => onSelectFlavor(f.node.id)}>
-              {flavorName(f.node.name)}の詳細を見る →
+              {flavorNodeName(f.node.path)}の詳細を見る →
             </button>
           )}
         </div>
@@ -169,7 +169,7 @@ export default function OriginDetail({
                 fill={getFlavorColor(node.path.slice(0, 1))}
               />
               <text x="15" y={cy + 4} className="label">
-                {flavorName(node.name)}
+                {flavorNodeName(node.path)}
               </text>
               <line
                 x1={x(log2Ratio(cell.lo, cell.base))}

@@ -66,7 +66,20 @@ export const FLAVOR_JA = {
   Walnut: "くるみ",
 };
 export const flavorName = (name) => FLAVOR_JA[name] || name;
-export const flavorPath = (path) => path.map(flavorName).join(" ＞ ");
+
+// Tags that repeat their parent's English name (Spices > Spices など) get
+// their own Japanese name, so the wheel and paths never show the same word twice.
+const PATH_JA = new Map(
+  [
+    [["Floral", "Floral"], "花"],
+    [["Spices", "Spices"], "香辛料・紅茶"],
+    [["Sweet", "Brown Sugar"], "砂糖・カラメル"],
+  ].map(([path, name]) => [path.join(">"), name]),
+);
+export const flavorNodeName = (path) =>
+  PATH_JA.get(path.join(">")) ?? flavorName(path.at(-1));
+export const flavorPath = (path) =>
+  path.map((_, i) => flavorNodeName(path.slice(0, i + 1))).join(" ＞ ");
 const PROCESS_JA = {
   Anaerobic: "嫌気性発酵",
   Honey: "ハニー",
