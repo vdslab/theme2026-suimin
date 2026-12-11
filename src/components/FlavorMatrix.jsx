@@ -19,11 +19,14 @@ const MIN_ROW_BEANS = 20;
 const SIZES = {
   mid: { cw: 34, rh: 26, font: 12.5 },
   leaf: { cw: 22, rh: 17, font: 11.5 },
+  // Flavors across, origins down (transpose).
+  midT: { cw: 36, rh: 24, font: 12.5 },
+  leafT: { cw: 20, rh: 20, font: 11.5 },
 };
-const LABW = 150;
-const TOP = 84;
-const NOTE_W = 170;
-const NOTE_H = 48;
+// Room for the row labels (labw), the slanted column labels (top) and the
+// group notes on the right (noteW) and below (noteH).
+const FRAME = { labw: 150, top: 84, noteW: 170, noteH: 48 };
+const FRAME_T = { labw: 100, top: 112, noteW: 130, noteH: 48 };
 const RAMP = Array.from({ length: 17 }, (_, s) => -2 + s / 4);
 
 // Rows in the sunburst's (SCA wheel) order: middle categories ("mid") or
@@ -136,6 +139,30 @@ export function describeCell(matrix, i, j) {
   return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：${c.t.toLocaleString()}袋中${c.k}袋（10袋中${formatBags(c.p)}袋）、全体平均の${c.ratio.toFixed(2)}倍、確かさ：${UNCERTAINTY_JA[c.level]}`;
 }
 
+// One flavor label: the category swatch and the name. Clicking selects it.
+function FlavorLabel({ node, active, onSelect, swatch, text, font }) {
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the label selects the flavor; the sunburst offers keyboard selection
+    <g
+      onClick={() => onSelect?.(node.id)}
+      style={onSelect ? { cursor: "pointer" } : undefined}
+    >
+      <rect
+        {...swatch}
+        width="8"
+        height="8"
+        rx="2"
+        fill={getFlavorColor(node.path.slice(0, 1))}
+      />
+      <text {...text} fontSize={font} className={active ? "row active" : "row"}>
+        {rowLabel(node)}
+      </text>
+    </g>
+  );
+}
+
+// transpose: flavors across and origins down, so a long list of flavors uses
+// the width of the screen instead of its height.
 export default function FlavorMatrix({
   matrix,
   orders,
@@ -143,117 +170,194 @@ export default function FlavorMatrix({
   level = "mid",
   order = "similar",
   color = "vsup",
+  transpose = false,
   selectedId,
   onSelectRow,
   onHover,
+  // Optional: origins can be chosen too (label or cell), and the chosen one is
+  // marked like the chosen flavor. focus is the chosen cell [flavor, origin].
+  selectedOrigin = null,
+  focus = null,
+  onSelectOrigin,
+  onSelectCell,
 }) {
   const [hover, setHover] = useState(null);
   const similar = order === "similar";
   const o = orders[order];
-  const { cw, rh, font } = SIZES[level];
-  const layout = useMemo(() => {
+  const { cw, rh, font } =
+    SIZES[transpose ? `${level}T` : level] ?? SIZES[level];
+  const { labw, top, noteW, noteH } = transpose ? FRAME_T : FRAME;
+  // Both axes in table terms: R goes down, C goes across.
+  const { R, C } = useMemo(() => {
     // A gap between groups: SCA categories in wheel order, clusters otherwise.
-    const rowGroup = (i) =>
-      similar ? o.rowGroups.get(i) : matrix.rows[i].path[0];
-    const colGroup = (j) => (similar ? o.colGroups.get(j) : 0);
+    const flavors = {
+      order: o.rows,
+      group: (i) => (similar ? o.rowGroups.get(i) : matrix.rows[i].path[0]),
+      notes: notes.rows,
+    };
+    const origins = {
+      order: o.cols,
+      group: (j) => (similar ? o.colGroups.get(j) : 0),
+      notes: notes.cols,
+    };
+    return transpose ? { R: origins, C: flavors } : { R: flavors, C: origins };
+  }, [matrix, o, notes, similar, transpose]);
+  const layout = useMemo(() => {
     const rowY = [];
-    let y = TOP;
-    o.rows.forEach((i, p) => {
-      if (p && rowGroup(i) !== rowGroup(o.rows[p - 1])) y += 8;
-      rowY[i] = y;
+    let y = top;
+    R.order.forEach((r, p) => {
+      if (p && R.group(r) !== R.group(R.order[p - 1])) y += 8;
+      rowY[r] = y;
       y += rh;
     });
     const colX = [];
-    let x = LABW;
-    o.cols.forEach((j, p) => {
-      if (p && colGroup(j) !== colGroup(o.cols[p - 1])) x += 8;
-      colX[j] = x;
+    let x = labw;
+    C.order.forEach((c, p) => {
+      if (p && C.group(c) !== C.group(C.order[p - 1])) x += 8;
+      colX[c] = x;
       x += cw;
     });
     return { rowY, colX, gridR: x, gridB: y };
-  }, [matrix, o, similar, cw, rh]);
+  }, [R, C, cw, rh, top, labw]);
   const { rowY, colX, gridR, gridB } = layout;
-  const W = gridR + (similar ? NOTE_W : 12);
-  const H = gridB + (similar ? NOTE_H : 6);
+  const W = gridR + (similar ? noteW : 12);
+  const H = gridB + (similar ? noteH : 6);
+  // Cells are [flavor, origin] everywhere outside this component.
+  const ij = (r, c) => (transpose ? [c, r] : [r, c]);
+  const rc = ([i, j]) => (transpose ? [j, i] : [i, j]);
   const setCell = (cell) => {
     setHover(cell);
     onHover?.(cell);
   };
+  const originName = (j) => translateCountry(matrix.origins[j]);
+  const originStyle = onSelectOrigin ? { cursor: "pointer" } : undefined;
+  const pickOrigin = (j) => onSelectOrigin?.(j);
+  const noteText = (g) => (transpose ? g.lines.join("") : g.lines[0]);
+  const hoverRC = hover && rc(hover);
   return (
     <svg
       className="flavor-matrix"
       viewBox={`0 0 ${W} ${H}`}
       width={W}
       height={H}
+      style={{ "--w": W, "--h": H }}
+      preserveAspectRatio="xMinYMin meet"
       role="img"
       aria-label={`味と産地の早見表（${similar ? "似ている順" : "ホイール順"}、${color === "vsup" ? "不確かさを込めた配色" : "普通の配色"}）`}
       onMouseLeave={() => setCell(null)}
     >
-      {o.cols.map((j) => (
-        <text
-          key={j}
-          className="col"
-          fontSize={font}
-          transform={`translate(${colX[j] + cw / 2 + 4},${TOP - 6}) rotate(-55)`}
-        >
-          {translateCountry(matrix.origins[j])}
-        </text>
-      ))}
-      {o.rows.map((i) => {
-        const node = matrix.rows[i];
+      {C.order.map((c) => {
+        if (!transpose)
+          return (
+            <g key={c}>
+              {c === selectedOrigin && (
+                <rect
+                  x={colX[c]}
+                  y="0"
+                  width={cw}
+                  height={gridB}
+                  fill="#6f4e37"
+                  opacity="0.12"
+                />
+              )}
+              {/* biome-ignore lint/a11y/noStaticElementInteractions: the origin label opens the origin detail; cells do the same */}
+              <text
+                className={c === selectedOrigin ? "col active" : "col"}
+                fontSize={font}
+                transform={`translate(${colX[c] + cw / 2 + 4},${top - 6}) rotate(-55)`}
+                onClick={() => pickOrigin(c)}
+                style={originStyle}
+              >
+                {originName(c)}
+              </text>
+            </g>
+          );
+        const node = matrix.rows[c];
         const active = node.id === selectedId;
         return (
           <g key={node.id}>
             {active && (
               <rect
+                x={colX[c]}
+                y="0"
+                width={cw}
+                height={gridB}
+                fill="#6f4e37"
+                opacity="0.12"
+              />
+            )}
+            <FlavorLabel
+              node={node}
+              active={active}
+              onSelect={onSelectRow}
+              font={font}
+              swatch={{ x: colX[c] + cw / 2 - 4, y: top - 12 }}
+              text={{
+                transform: `translate(${colX[c] + cw / 2 + 3},${top - 17}) rotate(-55)`,
+              }}
+            />
+          </g>
+        );
+      })}
+      {R.order.map((r) => {
+        const node = transpose ? null : matrix.rows[r];
+        const active = node ? node.id === selectedId : r === selectedOrigin;
+        return (
+          <g key={node?.id ?? r}>
+            {active && (
+              <rect
                 x="0"
-                y={rowY[i]}
+                y={rowY[r]}
                 width={gridR}
                 height={rh}
                 fill="#6f4e37"
                 opacity="0.12"
               />
             )}
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: row label selects the flavor; the sunburst offers keyboard selection */}
-            <g
-              onClick={() => onSelectRow?.(node.id)}
-              style={onSelectRow ? { cursor: "pointer" } : undefined}
-            >
-              <rect
-                x="2"
-                y={rowY[i] + rh / 2 - 4}
-                width="8"
-                height="8"
-                rx="2"
-                fill={getFlavorColor(node.path.slice(0, 1))}
+            {node ? (
+              <FlavorLabel
+                node={node}
+                active={active}
+                onSelect={onSelectRow}
+                font={font}
+                swatch={{ x: 2, y: rowY[r] + rh / 2 - 4 }}
+                text={{ x: 16, y: rowY[r] + rh / 2 + font * 0.36 }}
               />
+            ) : (
+              // biome-ignore lint/a11y/noStaticElementInteractions: the origin label opens the origin detail; cells do the same
               <text
-                x="16"
-                y={rowY[i] + rh / 2 + font * 0.36}
+                x="4"
+                y={rowY[r] + rh / 2 + font * 0.36}
                 fontSize={font}
                 className={active ? "row active" : "row"}
+                onClick={() => pickOrigin(r)}
+                style={originStyle}
               >
-                {rowLabel(node)}
+                {originName(r)}
               </text>
-            </g>
-            {o.cols.map((j) => {
-              const c = matrix.cells[i][j];
+            )}
+            {C.order.map((c) => {
+              const [i, j] = ij(r, c);
+              const cell = matrix.cells[i][j];
               return (
-                // biome-ignore lint/a11y/noStaticElementInteractions: cells mirror the row label and the hover readout
+                // biome-ignore lint/a11y/noStaticElementInteractions: cells mirror the flavor label and the hover readout
                 <rect
-                  key={j}
-                  x={colX[j] + 1}
-                  y={rowY[i] + 1}
+                  key={c}
+                  x={colX[c] + 1}
+                  y={rowY[r] + 1}
                   width={cw - 2}
                   height={rh - 2}
                   rx="3"
                   fill={
-                    color === "vsup" ? vsupColor(c.v, c.level) : plainColor(c.v)
+                    color === "vsup"
+                      ? vsupColor(cell.v, cell.level)
+                      : plainColor(cell.v)
                   }
                   onMouseEnter={() => setCell([i, j])}
                   onClick={() => {
                     setCell([i, j]);
-                    onSelectRow?.(node.id);
+                    if (onSelectCell) onSelectCell(i, j);
+                    else onSelectRow?.(matrix.rows[i].id);
                   }}
                   style={{ cursor: "pointer" }}
                 />
@@ -263,27 +367,28 @@ export default function FlavorMatrix({
         );
       })}
       {similar &&
-        notes.rows.map((g) => {
-          const ys = g.members.map((i) => rowY[i]);
+        R.notes.map((g) => {
+          const ys = g.members.map((r) => rowY[r]);
           const y0 = Math.min(...ys);
           const y1 = Math.max(...ys) + rh;
+          const lines = transpose ? [noteText(g)] : g.lines;
           return (
             <g key={`r${g.id}`} className="group-note">
               <path d={`M${gridR + 6},${y0 + 2}h5V${y1 - 2}h-5`} fill="none" />
-              <text x={gridR + 16} y={(y0 + y1) / 2 - 2}>
-                {g.lines[0]}
+              <text x={gridR + 16} y={(y0 + y1) / 2 + (lines[1] ? -2 : 4)}>
+                {lines[0]}
               </text>
-              {g.lines[1] && (
+              {lines[1] && (
                 <text x={gridR + 16} y={(y0 + y1) / 2 + 12}>
-                  {g.lines[1]}
+                  {lines[1]}
                 </text>
               )}
             </g>
           );
         })}
       {similar &&
-        notes.cols.map((g, q) => {
-          const xs = g.members.map((j) => colX[j]);
+        C.notes.map((g, q) => {
+          const xs = g.members.map((c) => colX[c]);
           const x0 = Math.min(...xs);
           const x1 = Math.max(...xs) + cw;
           return (
@@ -295,32 +400,49 @@ export default function FlavorMatrix({
                 y={gridB + 24 + (q % 2) * 15}
                 textAnchor="middle"
               >
-                {g.lines[0]}
+                {noteText(g)}
               </text>
             </g>
           );
         })}
-      {hover && (
+      {focus &&
+        (() => {
+          const [r, c] = rc(focus);
+          return (
+            <rect
+              x={colX[c] - 1.5}
+              y={rowY[r] - 1.5}
+              width={cw + 3}
+              height={rh + 3}
+              rx="4"
+              fill="none"
+              stroke="#2a211b"
+              strokeWidth="2"
+              pointerEvents="none"
+            />
+          );
+        })()}
+      {hoverRC && (
         <g pointerEvents="none">
           <rect
-            x={LABW}
-            y={rowY[hover[0]]}
-            width={gridR - LABW}
+            x={labw}
+            y={rowY[hoverRC[0]]}
+            width={gridR - labw}
             height={rh}
             fill="none"
             stroke="#6f4e37"
           />
           <rect
-            x={colX[hover[1]]}
-            y={TOP}
+            x={colX[hoverRC[1]]}
+            y={top}
             width={cw}
-            height={gridB - TOP}
+            height={gridB - top}
             fill="none"
             stroke="#6f4e37"
           />
           <rect
-            x={colX[hover[1]] - 1.5}
-            y={rowY[hover[0]] - 1.5}
+            x={colX[hoverRC[1]] - 1.5}
+            y={rowY[hoverRC[0]] - 1.5}
             width={cw + 3}
             height={rh + 3}
             rx="4"

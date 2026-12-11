@@ -1,16 +1,16 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  sunburstHierarchy,
-  sunburstNodeForId,
-  sunburstLabel,
-  sunburstRadius,
-} from "./sunburstLayout.js";
-import { buildFlavorData, buildFlavorNetwork, pathId } from "./flavorData.js";
+import test from "node:test";
 import { csvFormat } from "d3-dsv";
 import { partition } from "d3-hierarchy";
-import { sunburstLabelLines } from "./sunburstLabels.js";
+import { buildFlavorData, buildFlavorNetwork, pathId } from "./flavorData.js";
 import { FLAVOR_JA, flavorName } from "./flavorJapanese.js";
+import { sunburstLabelLines } from "./sunburstLabels.js";
+import {
+  sunburstHierarchy,
+  sunburstLabel,
+  sunburstNodeForId,
+  sunburstRadius,
+} from "./sunburstLayout.js";
 
 test("fruit families and spices keep editorial order regardless of input order or branch size", () => {
   const paths = [
@@ -244,7 +244,11 @@ test("branch tags like Roasted remain visible when window size is reduced", () =
       children: [{}],
     };
     const label = sunburstLabel(node, sunburstLabelLines("Roasted"));
-    assert.equal(label.visible, true, `Roasted should be visible at width ${width}`);
+    assert.equal(
+      label.visible,
+      true,
+      `Roasted should be visible at width ${width}`,
+    );
     assert.ok(label.fontSize > 0);
   }
 });
