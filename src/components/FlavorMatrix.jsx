@@ -224,7 +224,13 @@ export default function FlavorMatrix({
     return { rowY, colX, gridR: x, gridB: y };
   }, [R, C, cw, rh, top, labw]);
   const { rowY, colX, gridR, gridB } = layout;
-  const W = gridR + (similar ? noteW : 12);
+  // The notes on the right are as long as the names in them (11.5px a
+  // character), so the frame grows when a note does not fit.
+  const noteChars = Math.max(
+    0,
+    ...R.notes.flatMap((g) => g.lines.map((line) => Array.from(line).length)),
+  );
+  const W = gridR + (similar ? Math.max(noteW, 20 + noteChars * 11.5) : 12);
   const H = gridB + (similar ? noteH : 6);
   // Cells are [flavor, origin] everywhere outside this component.
   const ij = (r, c) => (transpose ? [c, r] : [r, c]);
