@@ -3,7 +3,7 @@
 ## プロジェクト概要
 
 味の傾向から自分好みのコーヒー豆を探せる可視化アプリです。
-Vite + React + Tailwind CSS (daisyUI) で構築しています。
+Vite + React で構築しています。
 
 ### 主な機能
 
@@ -14,7 +14,7 @@ Vite + React + Tailwind CSS (daisyUI) で構築しています。
 ### 技術スタック
 
 - **フロントエンド**: React, Vite
-- **スタイリング**: Tailwind CSS, daisyUI
+- **スタイリング**: 素の CSS（[`src/flavor-explorer.css`](src/flavor-explorer.css)、リセットは [`src/index.css`](src/index.css)）
 - **データ可視化**: D3.js
 - **コード品質**: Biome (Lint/Format)
 
