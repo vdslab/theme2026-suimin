@@ -86,7 +86,12 @@ export const processName = (value) => PROCESS_JA[value] || value || "不明";
 export const roastName = (value) => ROAST_JA[value] || value || "不明";
 
 export function formatPrice(value, currency = "USD") {
-  if (value === undefined || value === null || value === "" || isNaN(Number(value))) {
+  if (
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    isNaN(Number(value))
+  ) {
     return "価格不明";
   }
   const num = Number(value);
@@ -107,11 +112,15 @@ export function formatPrice(value, currency = "USD") {
 }
 
 export function formatConfidence(confidence) {
-  if (confidence === undefined || confidence === null || confidence === "" || isNaN(Number(confidence))) {
+  if (
+    confidence === undefined ||
+    confidence === null ||
+    confidence === "" ||
+    isNaN(Number(confidence))
+  ) {
     return "不明";
   }
   const val = Number(confidence);
   const percent = Math.round(val * 100);
   return `${percent}% (${val.toFixed(2)})`;
 }
-
