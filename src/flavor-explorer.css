@@ -124,6 +124,8 @@
 .flavor-origin-chart g:hover .label{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.flavor-origin-detail{animation:none}}
 .flavor-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-shrink:0}
+.flavor-topbar-start{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-width:0}
+.flavor-brand{font-size:24px;line-height:1;letter-spacing:.02em;color:#493426}
 .flavor-tabs{display:flex;gap:6px}
 .flavor-about-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid #6f4e37;background:#f4ede3;color:#6f4e37;font:inherit;font-size:15px;line-height:1;cursor:pointer;anchor-name:--flavor-about}
 .flavor-about-btn:hover{background:#eadfce}

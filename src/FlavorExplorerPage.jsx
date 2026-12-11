@@ -247,21 +247,25 @@ export default function FlavorExplorerPage() {
           {/* The data source and notes sit behind the "?" button so the figures
               get the full height. */}
           <div className="flavor-topbar">
-            <div className="flavor-tabs" role="tablist" aria-label="表示">
-              {[
-                ["wheel", "味を選ぶ"],
-                ["matrix", "味 × 産地の早見表"],
-              ].map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === key}
-                  onClick={() => setView(key)}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="flavor-topbar-start">
+              {/* Wordmark only for now; the logo mark is still being decided. */}
+              <span className="flavor-brand">pickcup</span>
+              <div className="flavor-tabs" role="tablist" aria-label="表示">
+                {[
+                  ["wheel", "味を選ぶ"],
+                  ["matrix", "味 × 産地の早見表"],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === key}
+                    onClick={() => setView(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             <button
               type="button"
