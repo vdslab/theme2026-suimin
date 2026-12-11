@@ -140,7 +140,7 @@ export function matrixOrders(matrix, { rowGroups = 4, columnGroups = 4 } = {}) {
   };
 }
 
-// Only fairly certain cells count when naming groups and picking highlights.
+// Only fairly certain cells count when naming groups.
 const sure = (c) => (c.level <= 1 ? c.v : 0);
 const groupsInOrder = (order, groups) => {
   const seen = new Map();
@@ -189,27 +189,4 @@ export function matrixGroupNotes(matrix, similar, { name, origin } = {}) {
     return { ...g, lines: [top ? `${rowName(top.node)}が多い` : ""] };
   });
   return { rows, cols };
-}
-
-// The strongest, fairly certain cells, one per origin, for the sentences
-// shown above the table.
-export function matrixHighlights(matrix, n = 3) {
-  const cells = [];
-  matrix.cells.forEach((row, i) => {
-    row.forEach((c, j) => {
-      if (c.level === 0 && c.v > 0.5) cells.push({ i, j, ...c });
-    });
-  });
-  cells.sort((a, b) => b.v - a.v || b.p - a.p);
-  const out = [];
-  const usedOrigins = new Set();
-  const usedRows = new Set();
-  for (const c of cells) {
-    if (usedOrigins.has(c.j) || usedRows.has(c.i)) continue;
-    usedOrigins.add(c.j);
-    usedRows.add(c.i);
-    out.push(c);
-    if (out.length === n) break;
-  }
-  return out;
 }

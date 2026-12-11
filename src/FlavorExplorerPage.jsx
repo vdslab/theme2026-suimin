@@ -8,10 +8,7 @@ import FlavorMatrix, {
 import OriginDetail from "./components/OriginDetail";
 import SunburstFlavorChart from "./components/SunburstFlavorChart";
 import { useFlavorData } from "./hooks/useFlavorData";
-import { translateCountry } from "./lib/countryNames";
-import { flavorNodeName } from "./lib/flavorJapanese";
-import { matrixHighlights } from "./lib/flavorMatrix";
-import { formatBags, MIN_ORIGIN_BEANS } from "./lib/flavorStats";
+import { MIN_ORIGIN_BEANS } from "./lib/flavorStats";
 import "./flavor-explorer.css";
 
 export const datasetLabel = (version) => {
@@ -61,23 +58,6 @@ function Toggle({ pressed, onClick, children }) {
     >
       {children}
     </button>
-  );
-}
-
-export function MatrixHighlights({ matrix }) {
-  const items = matrixHighlights(matrix);
-  if (!items.length) return null;
-  return (
-    <ul className="flavor-matrix-highlights">
-      {items.map((c) => (
-        <li key={`${c.i}-${c.j}`}>
-          <b>{translateCountry(matrix.origins[c.j])}</b>の豆は、
-          <b>{flavorNodeName(matrix.rows[c.i].path)}</b>
-          の味が書かれた豆が平均の{c.ratio.toFixed(1)}倍（10袋中
-          {formatBags(c.p)}袋）
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -172,18 +152,15 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
               onClose={closeOrigin}
             />
           ) : (
-            <>
-              <MatrixHighlights matrix={matrix} />
-              <div className="flavor-matrix-key">
-                <MatrixLegend color="vsup" />
-                <details className="flavor-detail-more">
-                  <summary>この表の読み方</summary>
-                  <p className="flavor-note">
-                    件数が少なく確かでないマスは、薄い色や灰色にまとめています（割合の95%区間の幅で4段階、VSUP）。行と列は、出方の似ているものが隣に来るように並べています（階層クラスタリング＋最適葉順序）。すき間はまとまりの区切りで、右と下にそのまとまりの特徴を書いています。焙煎度は豆の一部でしか分からないため、列には入れていません。
-                  </p>
-                </details>
-              </div>
-            </>
+            <div className="flavor-matrix-key">
+              <MatrixLegend color="vsup" />
+              <details className="flavor-detail-more">
+                <summary>この表の読み方</summary>
+                <p className="flavor-note">
+                  件数が少なく確かでないマスは、薄い色や灰色にまとめています（割合の95%区間の幅で4段階、VSUP）。行と列は、出方の似ているものが隣に来るように並べています（階層クラスタリング＋最適葉順序）。すき間はまとまりの区切りで、右と下にそのまとまりの特徴を書いています。焙煎度は豆の一部でしか分からないため、列には入れていません。
+                </p>
+              </details>
+            </div>
           )}
         </div>
       </div>
