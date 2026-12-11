@@ -1,14 +1,14 @@
 {
   "level1": {
-    "Fruity": "#E3454F",
+    "Fruity": "#EA5560",
     "Sour/Fermented": "#B4A20B",
     "Green/Vegetative": "#278344",
     "Other": "#168FA8",
-    "Roasted": "#57372E",
+    "Roasted": "#3F2C26",
     "Spices": "#8240A6",
-    "Nutty/Cocoa": "#A76A32",
+    "Nutty/Cocoa": "#7A4A2C",
     "Sweet": "#EEA020",
-    "Floral": "#E14A98"
+    "Floral": "#EC86BE"
   },
   "derived": {
     "lightnessPerLevel": 0.065,
