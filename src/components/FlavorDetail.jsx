@@ -1,7 +1,7 @@
 import { useId, useMemo } from "react";
 import { translateCountry } from "../lib/countryNames";
 import { pathId } from "../lib/flavorData";
-import { flavorName, flavorPath } from "../lib/flavorJapanese";
+import { flavorNodeName, flavorPath } from "../lib/flavorJapanese";
 import {
   adviceFor,
   flavorCharacter,
@@ -282,7 +282,7 @@ export default function FlavorDetail({ data, attributes, node }) {
   }
   const character = characterForNode(node);
   const kind = character?.kind ?? null;
-  const name = flavorName(node.name);
+  const name = flavorNodeName(node.path);
   const advice = adviceFor(
     kind ?? "both",
     name,

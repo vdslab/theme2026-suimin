@@ -1,142 +1,57 @@
-# coffee-flavor-map
+# pickcup
 
-## プロジェクト概要
+味から、自分好みのコーヒー豆を探すための可視化アプリです。
 
-味の傾向から自分好みのコーヒー豆を探せる可視化アプリです。
-Vite + React で構築しています。
+コーヒー豆の説明には「ベリー」「チョコレート」のような味が書かれています。pickcup は、たくさんの豆に書かれた味を集計し、「この味に出会いたいなら、どの産地・どの焙煎度の豆を選べばよいか」を、10袋中何袋という分かりやすい数で示します。
 
-### 主な機能
+## できること
 
-- **サンバーストチャート**: コーヒーのフレーバーノートを階層的に可視化
-- **フレーバー探索**: 好みの味の特徴から豆を検索
-- **インタラクティブな操作**: ズーム、フィルタリング、詳細表示
+### 味を選ぶ
 
-### 技術スタック
+SCA コーヒーテイスターズ・フレーバーホイールに沿ったサンバーストから、気になる味を選びます。
 
-- **フロントエンド**: React, Vite
-- **スタイリング**: 素の CSS（[`src/flavor-explorer.css`](src/flavor-explorer.css)、リセットは [`src/index.css`](src/index.css)）
-- **データ可視化**: D3.js
-- **コード品質**: Biome (Lint/Format)
+- 内側から大分類 → 中分類 → 細かい味の順に並んでいます。大まかな味だけを選んでもかまいません。
+- 外周の帯は、その味が産地で決まりやすいか（緑）、焙煎で決まりやすいか（茶）を表します。
+- 味を選ぶと、右に詳細が出ます。
+  - 「〇〇の味が書かれた豆が欲しいなら、まず深煎り（10袋中7.2袋）」のような一言
+  - 産地ごと・焙煎度ごとに、10袋中何袋その味に出会えるか
 
-## セットアップ
+### 味 × 産地の早見表
 
-```bash
-npm install      # 依存パッケージのインストール
-npm run dev      # 開発サーバーの起動
-npm run build    # 本番ビルド
-npm run preview  # ビルド結果のプレビュー
-```
+産地ごとに、どの味が平均より多く書かれているかを一覧できるヒートマップです。
 
-フレーバー探索ページ（トップページ。`#sunburst` でも開ける）は、有料データから生成する `src/data/flavor_beans.json` を読み込みます。
-初回と、データを更新したときは、先に次を実行してください（`data/private/` にデータの配置が必要です。[`data/private/README.md`](data/private/README.md) 参照）。
+- 赤が濃いほど、その産地の豆にその味が多く書かれています（青は少ない）。
+- 件数が少なく確かでないマスほど、色が薄く灰色に寄ります。
+- 出方の似ている産地・味が隣に並び、まとまりごとに「ナッツが多い」のような特徴が書かれています。
+- 産地を押すと、その産地の味の傾向が右に出ます。
+
+## 使い方
 
 ```bash
-npm run export:flavor-data
+npm install
+npm run export:flavor-data   # 初回とデータ更新時（有料データが必要）
+npm run dev                  # http://localhost:5173/
 ```
 
-## 公開（Netlify）
+データの置き方は [data/private/README.md](data/private/README.md) を参照してください。
 
-公開版は GitHub 連携ではなく、手元でビルドして Netlify CLI でデプロイします。
-有料データ由来の `src/data/flavor_beans.json` を git に入れず、問題があればサイトを削除するだけで取り下げられるようにするためです。
+## データ
 
-```bash
-npm run deploy   # 公開用JSONの書き出し → ビルド → netlify deploy --prod
-```
+- 豆のデータ：RoasterDB（DataEngineered）の有料スナップショット。公開版には、アプリで使う最小限の項目だけを含めています。
+- 味の分類：SCA Coffee Taster's Flavor Wheel
+- 値は、店の説明文に書かれた味の傾向です。各焙煎所とは関係のない非公式の可視化です。
 
-- 初回は `npx netlify-cli@27.20.0 login` でログインし、デプロイ時にサイトを選択（または新規作成）します。
-- push しても自動ではデプロイされません。公開版を更新するときは `npm run deploy` を実行します。
-- Netlify の「Import from Git」で、このリポジトリをつながないでください（データがないためビルドが失敗します）。
+## ドキュメント
 
-## Lint / フォーマット
+| 文書 | 内容 |
+| --- | --- |
+| [docs/research.md](docs/research.md) | 目的、データと件数、指標の定義、表現の根拠、評価、限界、参考文献 |
+| [docs/design-history.md](docs/design-history.md) | どんな案を試し、なぜ今の形になったか |
+| [docs/spec.md](docs/spec.md) | 画面とデータの仕様 |
+| [docs/development.md](docs/development.md) | 開発の手順とルール（セットアップ、公開、Lint、Issue・ブランチ・PR の流れ） |
+| [src/data/flavorColors.md](src/data/flavorColors.md) | 味の配色の調整方法 |
+| [data/private/README.md](data/private/README.md) | 有料データの置き場所と扱いのルール |
 
-リント・フォーマットには [Biome](https://biomejs.dev/) を使用しています（設定は [`biome.json`](biome.json)）。
+## 技術
 
-```bash
-npm run lint     # リントチェックのみ（修正なし）
-npm run format   # フォーマットを適用
-npm run check    # リント + フォーマット + import 整理をまとめて適用
-```
-
-- コミット・PR 前に `npm run check` を実行してください。
-- `npm run lint` でエラーが出る場合は修正してから PR を出してください。
-
----
-
-## 開発ルール
-
-このプロジェクトは **Issue 起点** で開発を進めます。
-「Issue を立てる → ブランチを切る → PR を出す → レビューしてもらってマージ」の流れを必ず守ってください。
-
-### 1. Issue を立てる
-
-- 作業を始める前に、まず Issue を作成します。
-- 1 つの作業内容につき 1 つの Issue を立てます。
-- 以降の作業（ブランチ・PR）は、この **Issue 番号**に紐づけて進めます。
-
-### 2. main からブランチを切る
-
-- 必ず最新の `main` からブランチを切ります。
-
-  ```bash
-  git switch main
-  git pull origin main
-  git checkout -b feature/<issue番号>
-  ```
-
-- ブランチ名は **`feature/<issue番号>`** の形式にします。
-
-  | 例 | 説明 |
-  | --- | --- |
-  | `feature/12` | Issue #12 に対応するブランチ |
-  | `feature/34` | Issue #34 に対応するブランチ |
-
-### 3. コミット
-
-- こまめに、意味のある単位でコミットします。
-- コミットメッセージは何をしたかが分かるように書きます。
-
-### 4. Pull Request を出す
-
-- 作業が終わったら `main` へ向けて PR を作成します。
-- **PR のタイトルは対応する Issue のタイトルと揃え、Issue 番号も含めます。**
-
-  例: `ログイン画面を作成する (#12)`
-
-- PR の説明には、対応する Issue へのリンクを記載します。
-  本文に `Closes #12` と書くと、マージ時に Issue が自動でクローズされます。
-- 何を変更したか・確認方法を簡潔に書きます。
-- PR 作成時には [`.github/pull_request_template.md`](.github/pull_request_template.md) のテンプレートが自動で入ります。空欄を埋めてください。
-
-### 5. レビューとマージ
-
-- **自分ではマージせず、必ず他の人にレビュー・マージしてもらいます。**
-- レビューで指摘があれば修正し、再度確認してもらいます。
-- マージ後はブランチを削除して、ローカルの `main` を最新化します。
-
-  ```bash
-  git switch main
-  git pull origin main
-  ```
-
----
-
-## 開発フローまとめ
-
-```
-Issue を立てる (#番号)
-        │
-        ▼
-main から feature/<issue番号> ブランチを切る
-        │
-        ▼
-作業 → コミット → push
-        │
-        ▼
-PR を作成（タイトル = Issueタイトル + #番号 / Closes #番号）
-        │
-        ▼
-他の人にレビュー・マージしてもらう
-        │
-        ▼
-main を最新化（ブランチ削除）
-```
+React、Vite、D3（d3-hierarchy、d3-shape、d3-dsv）、CSS、Biome。

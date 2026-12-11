@@ -3,7 +3,7 @@ import test from "node:test";
 import { csvFormat } from "d3-dsv";
 import { partition } from "d3-hierarchy";
 import { buildFlavorData, buildFlavorNetwork, pathId } from "./flavorData.js";
-import { FLAVOR_JA, flavorName } from "./flavorJapanese.js";
+import { FLAVOR_JA, flavorName, flavorPath } from "./flavorJapanese.js";
 import { sunburstLabelLines } from "./sunburstLabels.js";
 import {
   sunburstHierarchy,
@@ -167,24 +167,35 @@ test("Nutty/Cocoa label fits its real-data angular share on desktop and mobile",
       x0: 2.5871939500151235,
       x1: 3.695991357164462,
     };
-    const label = sunburstLabel(node, sunburstLabelLines("Nutty/Cocoa"));
+    const label = sunburstLabel(node, sunburstLabelLines(["Nutty/Cocoa"]));
     assert.equal(label.visible, true, "viewport width: " + width);
     assert.equal(label.lines.join(""), "ナッツ・ココア");
     assert.ok(label.fontSize >= 10);
   }
 });
 
+test("a tag never repeats its parent's displayed name", () => {
+  for (const path of [
+    ["Floral", "Floral", "Rose"],
+    ["Spices", "Spices", "Cinnamon"],
+    ["Sweet", "Brown Sugar", "Brown Sugar"],
+  ]) {
+    const names = flavorPath(path).split(" ＞ ");
+    assert.equal(new Set(names).size, names.length, names.join(" ＞ "));
+  }
+});
+
 test("editorial line breaks preserve full names at every viewport size", () => {
-  assert.deepEqual(sunburstLabelLines("Graham Cracker"), [
-    "グラハム",
-    "クラッカー",
-  ]);
-  assert.deepEqual(sunburstLabelLines("Tropical Fruit"), [
-    "トロピカル",
-    "フルーツ",
-  ]);
+  assert.deepEqual(
+    sunburstLabelLines(["Roasted", "Cereal", "Graham Cracker"]),
+    ["グラハム", "クラッカー"],
+  );
+  assert.deepEqual(
+    sunburstLabelLines(["Fruity", "Other Fruit", "Tropical Fruit"]),
+    ["トロピカル", "フルーツ"],
+  );
   for (const name of Object.keys(FLAVOR_JA)) {
-    const lines = sunburstLabelLines(name);
+    const lines = sunburstLabelLines([name]);
     assert.equal(lines.join(""), flavorName(name));
     for (const width of [240, 320, 400, 700]) {
       const radius = sunburstRadius(width, 500);
@@ -243,7 +254,7 @@ test("branch tags like Roasted remain visible when window size is reduced", () =
       x1: 6.2831,
       children: [{}],
     };
-    const label = sunburstLabel(node, sunburstLabelLines("Roasted"));
+    const label = sunburstLabel(node, sunburstLabelLines(["Roasted"]));
     assert.equal(
       label.visible,
       true,

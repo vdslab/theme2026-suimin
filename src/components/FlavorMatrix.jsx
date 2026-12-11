@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { translateCountry } from "../lib/countryNames";
 import { getFlavorColor } from "../lib/flavorColorUtils";
-import { flavorName } from "../lib/flavorJapanese";
+import { flavorNodeName } from "../lib/flavorJapanese";
 import {
   buildMatrix,
   matrixGroupNotes,
@@ -60,7 +60,7 @@ export function useFlavorMatrix(data, attributes, level = "mid") {
   }, [data, attributes, level]);
 }
 
-const rowLabel = (node) => flavorName(node.name);
+const rowLabel = (node) => flavorNodeName(node.path);
 
 export function MatrixLegend({ color }) {
   if (color === "plain") {
@@ -68,6 +68,7 @@ export function MatrixLegend({ color }) {
       <svg
         width="280"
         height="34"
+        viewBox="0 0 280 34"
         role="img"
         aria-label="凡例：全体平均の4分の1以下から4倍以上"
       >
@@ -99,6 +100,7 @@ export function MatrixLegend({ color }) {
     <svg
       width="280"
       height="66"
+      viewBox="0 0 280 66"
       role="img"
       aria-label="凡例：不確かなほど色の段階が減り、薄くなる"
     >
@@ -180,6 +182,8 @@ export default function FlavorMatrix({
   focus = null,
   onSelectOrigin,
   onSelectCell,
+  // "center" keeps the table in the middle when it is narrower than its box.
+  align = "start",
 }) {
   const [hover, setHover] = useState(null);
   const similar = order === "similar";
@@ -220,7 +224,13 @@ export default function FlavorMatrix({
     return { rowY, colX, gridR: x, gridB: y };
   }, [R, C, cw, rh, top, labw]);
   const { rowY, colX, gridR, gridB } = layout;
-  const W = gridR + (similar ? noteW : 12);
+  // The notes on the right are as long as the names in them (11.5px a
+  // character), so the frame grows when a note does not fit.
+  const noteChars = Math.max(
+    0,
+    ...R.notes.flatMap((g) => g.lines.map((line) => Array.from(line).length)),
+  );
+  const W = gridR + (similar ? Math.max(noteW, 20 + noteChars * 11.5) : 12);
   const H = gridB + (similar ? noteH : 6);
   // Cells are [flavor, origin] everywhere outside this component.
   const ij = (r, c) => (transpose ? [c, r] : [r, c]);
@@ -241,7 +251,7 @@ export default function FlavorMatrix({
       width={W}
       height={H}
       style={{ "--w": W, "--h": H }}
-      preserveAspectRatio="xMinYMin meet"
+      preserveAspectRatio={`${align === "center" ? "xMid" : "xMin"}YMin meet`}
       role="img"
       aria-label={`味と産地の早見表（${similar ? "似ている順" : "ホイール順"}、${color === "vsup" ? "不確かさを込めた配色" : "普通の配色"}）`}
       onMouseLeave={() => setCell(null)}
@@ -454,4 +464,11 @@ export default function FlavorMatrix({
       )}
     </svg>
   );
+}
+
+// One line under the heading while a cell is hovered; the counts and certainty are in the
+// origin detail and the cell's color.
+export function describeCellShort(matrix, i, j) {
+  const c = matrix.cells[i][j];
+  return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：10袋中${formatBags(c.p)}袋（平均の${c.ratio.toFixed(1)}倍）`;
 }
