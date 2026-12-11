@@ -309,6 +309,34 @@
 .flavor-matrix-key .flavor-note{margin:0;max-width:70ch;flex:1 1 260px}
 .flavor-matrix-key .leg{font-size:10px;fill:#79634f;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
 .flavor-footer p{margin:2px 0}
+.flavor-matrix .col.active{fill:#2a211b;font-weight:700}
+.flavor-origin-detail{display:flex;flex-direction:column;gap:10px;animation:flavor-origin-in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes flavor-origin-in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.flavor-origin-eyebrow{font-size:11px;letter-spacing:.18em;color:#806047}
+.flavor-origin-detail .flavor-detail-name{font-size:22px}
+.flavor-origin-summary{display:flex;flex-direction:column;gap:4px}
+.flavor-origin-summary p{margin:0;font-size:12.5px;line-height:1.7;color:#493426;display:grid;grid-template-columns:7.5em 1fr;align-items:baseline}
+.flavor-origin-summary b{font-size:11px;font-weight:650;color:#79634f}
+.flavor-matrix-side>*{flex-shrink:0}
+.flavor-origin-focus{padding:10px 12px;border:1px solid #d4bea2;border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.flavor-origin-focus p{margin:0;font-size:12px;line-height:1.7}
+.flavor-origin-focus button{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:12px;color:#79502f;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.flavor-origin-chart{width:100%;height:auto;display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
+.flavor-origin-chart .label{font-size:11.5px;fill:#493426}
+.flavor-origin-chart .is-focus .label{font-weight:700}
+.flavor-origin-chart .value,.flavor-origin-chart .tick{font-size:10px;fill:#79634f}
+.flavor-origin-chart g:hover .label{text-decoration:underline}
+@media(prefers-reduced-motion:reduce){.flavor-origin-detail{animation:none}}
+.flavor-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-shrink:0}
+.flavor-tabs{display:flex;gap:6px}
+.flavor-about-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid #6f4e37;background:#f4ede3;color:#6f4e37;font:inherit;font-size:15px;line-height:1;cursor:pointer;anchor-name:--flavor-about}
+.flavor-about-btn:hover{background:#eadfce}
+/* 「?」の下に右寄せで開く。外を押すか Esc で閉じる（popover） */
+.flavor-about{position:fixed;inset:auto;top:54px;right:clamp(16px,2vw,36px);margin:0;max-width:min(560px,calc(100vw - 32px));padding:14px 18px;border:1px solid #dccbb5;border-radius:12px;background:#fffbf3;color:#493426;box-shadow:0 8px 24px rgba(73,52,38,.18)}
+.flavor-about .flavor-footer{margin:0;font-size:11px;line-height:1.7}
+.flavor-tabs button{font:inherit;font-size:13px;padding:6px 16px;border-radius:9999px;border:1.5px solid #6f4e37;background:#f4ede3;color:#6f4e37;cursor:pointer}
+.flavor-tabs button[aria-selected=true]{background:#6f4e37;color:#fff}
+.flavor-tabs button:not([aria-selected=true]):hover{background:#eadfce}
 
 @media(max-width:1023px){
   .flavor-main>.flavor-sunburst-card,.flavor-main.is-open>.flavor-sunburst-card{width:100%}
@@ -319,12 +347,13 @@
   .flavor-main .flavor-wheel-viewport,.flavor-main>.flavor-sunburst-card,.flavor-main>.flavor-detail-card,.flavor-main.is-open>.flavor-detail-card{transition:none}
 }
 
-/* 詳細と全体マップを縦に並べるので、ページは画面高に固定せずスクロールさせる */
+/* 広い画面ではページを画面の高さに固定して縦にスクロールさせない。「味を選ぶ」と早見表はタブで切り替え、どちらも残りの高さいっぱいに */
 @media(min-width:1024px){
-  .flavor-explorer{height:auto;min-height:100dvh;display:block;padding:24px clamp(16px,2vw,36px)}
-  /* 何も選んでいないときは、カードがウィンドウの縦幅にちょうど収まる大きさに（見出しなどで約170px）。詳細が開いたら縮める */
-  .flavor-main .flavor-wheel-viewport{flex:none;height:clamp(420px,calc(100dvh - 200px),1100px);transition:height .45s cubic-bezier(.2,.8,.2,1)}
-  .flavor-main.is-open .flavor-wheel-viewport{height:clamp(420px,62dvh,720px)}
+  .flavor-explorer{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:16px clamp(16px,2vw,36px)}
+  .flavor-main{flex:1;min-height:0;margin-top:0}
+  .flavor-main[hidden]{display:none}
+  .flavor-main>.flavor-sunburst-card{height:100%}
+  .flavor-main .flavor-wheel-viewport{flex:1 1 0;min-height:0;height:auto}
   /* 閉じているときは横が空くので、凡例はサンバーストの左下に重ねて高さを空ける */
   .flavor-main>.flavor-sunburst-card{position:relative}
   .flavor-main:not(.is-open) .flavor-ring-key{position:absolute;left:24px;bottom:20px;max-width:380px}
@@ -336,6 +365,31 @@
 .flavor-matrix-highlights{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .flavor-matrix-highlights li{font-size:12.5px;background:#f2e8d8;border-radius:9999px;padding:4px 14px;color:#493426}
 .flavor-matrix-highlights b{font-weight:650}
+.flavor-matrix-body,.flavor-matrix-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+/* 広い画面では早見表のカードが残りの高さいっぱいに広がり、表はその中に収まるよう縮む（元の大きさより大きくはしない）。
+   まとめ表示は説明を表の右に、細かく表示（味が横に並ぶ）は表の下に置く */
+@media(min-width:1024px){
+  .flavor-matrix-card{flex:1;min-height:0;margin-top:0}
+  .flavor-matrix-body{flex:1;min-height:0;flex-direction:row;align-items:stretch;gap:24px}
+  .flavor-matrix-body>.flavor-matrix-scroll{flex:1 1 auto;min-width:0;min-height:0;overflow:hidden}
+  .flavor-matrix-body .flavor-matrix{width:100%;height:100%;max-width:calc(var(--w) * 1px);max-height:calc(var(--h) * 1px)}
+  .flavor-matrix-side{flex:0 1 380px;min-width:260px;overflow-y:auto}
+  .flavor-matrix-side .flavor-matrix-highlights{flex-direction:column;align-items:flex-start}
+  .flavor-matrix-side .flavor-matrix-highlights li{border-radius:12px}
+  .flavor-matrix-card.is-wide .flavor-matrix-side{flex-basis:300px}
+  .flavor-matrix-card.has-origin .flavor-matrix-side{flex-basis:380px}
+}
+/* 細かく表示の表は横長。縦に余裕のある画面では説明を表の下に回し、表を横いっぱいに使う（横長の画面では右のまま） */
+/* 産地を選んでいるときは、その詳細のために説明を右に置いたままにする */
+@media(min-width:1024px) and (max-aspect-ratio:17/10){
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-body{flex-direction:column;gap:12px}
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-scroll{flex:1 1 0}
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-side{flex:none;min-width:0;overflow:visible;flex-direction:row;flex-wrap:wrap;align-items:flex-start;gap:12px 24px}
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-highlights{flex-direction:row;flex:1 1 100%;gap:6px}
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-highlights li{font-size:11.5px;padding:3px 12px}
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-readout{flex:1 1 420px}
+  .flavor-matrix-card.is-wide:not(.has-origin) .flavor-matrix-key{flex:none}
+}
 .flavor-character-ring path{cursor:pointer}
 .flavor-ring-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#79634f;align-items:center}
 .flavor-ring-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}

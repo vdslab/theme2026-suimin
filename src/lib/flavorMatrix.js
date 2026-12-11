@@ -41,12 +41,17 @@ export function plainColor(v, strength = Math.abs(v) / 2) {
 export const VSUP_BINS = [8, 4, 2, 1];
 export const UNCERTAINTY_JA = ["確か", "やや確か", "不確か", "とても不確か"];
 const FADE = [0, 0.25, 0.55];
-export function vsupColor(v, level) {
-  if (level >= 3) return MATRIX_COLORS.neutral;
+// The value a cell is shown as: the center of its bin (0 when very uncertain).
+export function vsupValue(v, level) {
+  if (level >= 3) return 0;
   const nb = VSUP_BINS[level];
   const w = 4 / nb;
   const bin = Math.min(nb - 1, Math.max(0, Math.floor((v + 2) / w)));
-  const center = -2 + (bin + 0.5) * w;
+  return -2 + (bin + 0.5) * w;
+}
+export function vsupColor(v, level) {
+  if (level >= 3) return MATRIX_COLORS.neutral;
+  const center = vsupValue(v, level);
   const base = plainColor(center, Math.abs(center) / 2);
   return FADE[level] ? mix(MATRIX_COLORS.neutral, base, FADE[level]) : base;
 }
