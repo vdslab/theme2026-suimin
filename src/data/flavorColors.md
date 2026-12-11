@@ -9,6 +9,8 @@
 
 計算ルールを変更する場合のみ `src/lib/flavorColorUtils.js` を編集します。派生色は親の色と階層から決まり、タグ名ごとの明度・彩度差は設けません。CSVの行順、タグ順、兄弟の表示順や追加によって既存ノードの色は変わりません。ホバー・選択中は従来どおり強調色になります。
 
-`getFlavorColor(path)` は通常色、`getFlavorAppearance(path, state)` はホバー・選択・ラベルを含めた描画色を返します。ラベルは背景とのコントラスト比が高い方の暗色・白色を使います。`SunburstFlavorChart.jsx` は描画と操作を担当します。豆のネットワークでも `data.color` 経由で同じ基準色・派生色を使用します。
+`getFlavorColor(path)` は通常色、`getFlavorAppearance(path, state)` はホバー・選択・ラベルを含めた描画色を返します。ラベルは背景とのコントラスト比が高い方の暗色・白色を使います。`SunburstFlavorChart.jsx` は描画と操作を担当します。早見表・味の詳細の味の印には `getFlavorColor` の大分類の色を使います。
+
+基準色を変えるときは、データに出てくる6分類（Fruity、Roasted、Spices、Nutty/Cocoa、Sweet、Floral）どうしが、色覚特性のある人にも見分けられるかを確かめてください（現在の値の根拠は [docs/spec.md](../../docs/spec.md) の「7. 色」）。
 
 確認：`node --test src/lib/flavorColorUtils.test.js src/lib/flavorData.test.js`、`npm run build`。
