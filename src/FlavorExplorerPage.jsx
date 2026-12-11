@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import FlavorDetail from "./components/FlavorDetail";
 import FlavorMatrix, {
-  describeCell,
+  describeCellShort,
   MatrixLegend,
   useFlavorMatrix,
 } from "./components/FlavorMatrix";
@@ -48,17 +54,40 @@ function LoadError({ error }) {
   );
 }
 
-function Toggle({ pressed, onClick, children }) {
-  return (
-    <button
-      type="button"
-      className="flavor-view-toggle-btn"
-      aria-pressed={pressed}
-      onClick={onClick}
-    >
-      {children}
-    </button>
+// The table sits in the middle until an origin is chosen, then slides left as
+// the origin's detail comes in (and back when it closes). The SVG's own
+// alignment changes at once, so the move is played back from where it was.
+function useTableSlide(open) {
+  const ref = useRef(null);
+  const before = useRef(null);
+  const svg = useCallback(
+    () => ref.current?.querySelector("svg.flavor-matrix"),
+    [],
   );
+  const measure = useCallback(() => {
+    const el = svg();
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    el.style.transition = "";
+    el.style.transform = "";
+    before.current = el.getScreenCTM();
+  }, [svg]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the side column appears or goes
+  useLayoutEffect(() => {
+    const el = svg();
+    const from = before.current;
+    before.current = null;
+    if (!el || !from) return;
+    const to = el.getScreenCTM();
+    if (!to?.a) return;
+    const box = el.getBoundingClientRect();
+    el.style.transformOrigin = `${to.e - box.left}px ${to.f - box.top}px`;
+    el.style.transform = `translate(${from.e - to.e}px, ${from.f - to.f}px) scale(${from.a / to.a})`;
+    el.getBoundingClientRect();
+    el.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1)";
+    el.style.transform = "";
+  }, [open]);
+  return { ref, measure };
 }
 
 function MatrixSection({ data, attributes, selectedId, onSelect }) {
@@ -69,28 +98,34 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
   // row. Origins stay the same across levels; flavor rows do not.
   const [origin, setOrigin] = useState(null);
   const [focus, setFocus] = useState(null);
+  const open = origin != null;
+  const slide = useTableSlide(open);
+  const choose = (j, i = null) => {
+    if (!open) slide.measure();
+    setOrigin(j);
+    setFocus(i);
+  };
   const closeOrigin = () => {
+    slide.measure();
     setOrigin(null);
     setFocus(null);
   };
   useEffect(() => {
-    if (origin == null) return;
+    if (!open) return;
     const onKey = (e) => {
       if (e.key !== "Escape") return;
+      slide.measure();
       setOrigin(null);
       setFocus(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [origin]);
+  }, [open, slide.measure]);
   // Order and colors are fixed to the proposed ones here; the plain variants
   // for the evaluation live at #matrix-plain.
-  // Origins down and flavors across. The detailed flavors make a wide table,
-  // so on taller screens the notes sit below it instead of beside it.
-  const wide = level === "leaf";
   return (
     <section
-      className={`flavor-card flavor-matrix-card${wide ? " is-wide" : ""}${origin != null ? " has-origin" : ""}`}
+      className={`flavor-card flavor-matrix-card${open ? " has-origin" : ""}`}
     >
       <div className="flavor-section-heading flavor-network-heading">
         <div>
@@ -99,21 +134,49 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
           <p>
             赤が濃いほど、その産地の豆にその味が多く書かれています（青は少ない）。産地の名前やマスを押すと、その産地の味の傾向が出ます。味の名前を押すと、「味を選ぶ」でその味の詳細が開きます。
           </p>
+          {/* Empty until a cell is hovered: no hint sentence. */}
+          <p className="flavor-matrix-readout" aria-live="polite">
+            {cell && describeCellShort(matrix, cell[0], cell[1])}
+          </p>
         </div>
-        <div className="flavor-toggle-row">
-          <Toggle
-            pressed={level === "mid"}
-            onClick={() => {
-              setLevel((v) => (v === "mid" ? "leaf" : "mid"));
-              setFocus(null);
-            }}
-          >
-            {level === "mid" ? "味をまとめて表示" : "味を細かく表示"}
-          </Toggle>
+        {/* The legend stays in the heading, so it is there while an origin is open. */}
+        <div className="flavor-matrix-tools">
+          <div className="flavor-matrix-key">
+            <MatrixLegend color="vsup" />
+            <details className="flavor-detail-more">
+              <summary>この表の読み方</summary>
+              <p className="flavor-note">
+                件数が少なく確かでないマスは、薄い色や灰色にまとめています（割合の95%区間の幅で4段階、VSUP）。行と列は、出方の似ているものが隣に来るように並べています（階層クラスタリング＋最適葉順序）。すき間はまとまりの区切りで、右と下にそのまとまりの特徴を書いています。焙煎度は豆の一部でしか分からないため、列には入れていません。
+              </p>
+            </details>
+          </div>
+          {/* Both choices stay visible, so the current one is never in doubt. */}
+          <fieldset className="flavor-segmented">
+            <legend className="flavor-visually-hidden">味の細かさ</legend>
+            {[
+              ["mid", "まとめて"],
+              ["leaf", "細かく"],
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={level === key}
+                onClick={() => {
+                  setLevel(key);
+                  setFocus(null);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </fieldset>
         </div>
       </div>
       <div className="flavor-matrix-body">
-        <div className="flavor-matrix-scroll">
+        <div
+          className={`flavor-matrix-scroll${open ? "" : " is-centered"}`}
+          ref={slide.ref}
+        >
           <FlavorMatrix
             matrix={matrix}
             orders={orders}
@@ -122,28 +185,18 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
             order="similar"
             color="vsup"
             transpose
+            align={open ? "start" : "center"}
             selectedId={selectedId}
             onSelectRow={onSelect}
             onHover={setCell}
             selectedOrigin={origin}
             focus={focus == null ? null : [focus, origin]}
-            onSelectOrigin={(j) => {
-              setOrigin(j);
-              setFocus(null);
-            }}
-            onSelectCell={(i, j) => {
-              setOrigin(j);
-              setFocus(i);
-            }}
+            onSelectOrigin={(j) => choose(j)}
+            onSelectCell={(i, j) => choose(j, i)}
           />
         </div>
-        <div className="flavor-matrix-side">
-          <p className="flavor-matrix-readout" aria-live="polite">
-            {cell
-              ? describeCell(matrix, cell[0], cell[1])
-              : "マスにカーソルを合わせると、件数と10袋中何袋かが出ます。"}
-          </p>
-          {origin != null ? (
+        {open && (
+          <div className="flavor-matrix-side">
             <OriginDetail
               matrix={matrix}
               origin={origin}
@@ -151,18 +204,8 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
               onSelectFlavor={onSelect}
               onClose={closeOrigin}
             />
-          ) : (
-            <div className="flavor-matrix-key">
-              <MatrixLegend color="vsup" />
-              <details className="flavor-detail-more">
-                <summary>この表の読み方</summary>
-                <p className="flavor-note">
-                  件数が少なく確かでないマスは、薄い色や灰色にまとめています（割合の95%区間の幅で4段階、VSUP）。行と列は、出方の似ているものが隣に来るように並べています（階層クラスタリング＋最適葉順序）。すき間はまとまりの区切りで、右と下にそのまとまりの特徴を書いています。焙煎度は豆の一部でしか分からないため、列には入れていません。
-                </p>
-              </details>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </section>
   );

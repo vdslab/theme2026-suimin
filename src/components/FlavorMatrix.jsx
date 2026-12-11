@@ -68,6 +68,7 @@ export function MatrixLegend({ color }) {
       <svg
         width="280"
         height="34"
+        viewBox="0 0 280 34"
         role="img"
         aria-label="凡例：全体平均の4分の1以下から4倍以上"
       >
@@ -99,6 +100,7 @@ export function MatrixLegend({ color }) {
     <svg
       width="280"
       height="66"
+      viewBox="0 0 280 66"
       role="img"
       aria-label="凡例：不確かなほど色の段階が減り、薄くなる"
     >
@@ -180,6 +182,8 @@ export default function FlavorMatrix({
   focus = null,
   onSelectOrigin,
   onSelectCell,
+  // "center" keeps the table in the middle when it is narrower than its box.
+  align = "start",
 }) {
   const [hover, setHover] = useState(null);
   const similar = order === "similar";
@@ -241,7 +245,7 @@ export default function FlavorMatrix({
       width={W}
       height={H}
       style={{ "--w": W, "--h": H }}
-      preserveAspectRatio="xMinYMin meet"
+      preserveAspectRatio={`${align === "center" ? "xMid" : "xMin"}YMin meet`}
       role="img"
       aria-label={`味と産地の早見表（${similar ? "似ている順" : "ホイール順"}、${color === "vsup" ? "不確かさを込めた配色" : "普通の配色"}）`}
       onMouseLeave={() => setCell(null)}
@@ -454,4 +458,11 @@ export default function FlavorMatrix({
       )}
     </svg>
   );
+}
+
+// One line under the heading while a cell is hovered; the counts and certainty are in the
+// origin detail and the cell's color.
+export function describeCellShort(matrix, i, j) {
+  const c = matrix.cells[i][j];
+  return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：10袋中${formatBags(c.p)}袋（平均の${c.ratio.toFixed(1)}倍）`;
 }
