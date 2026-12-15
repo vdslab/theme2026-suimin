@@ -5,6 +5,7 @@ import { buildMatrix, matrixOrders, vsupColor } from "./flavorMatrix.js";
 import {
   adviceFor,
   beanAttributes,
+  dominantLevel,
   flavorCharacter,
   normalizeRoast,
   shareBy,
@@ -79,6 +80,18 @@ test("advice names the strongest clear level for the flavor's character", () => 
   assert.equal(advice.pick.level, "Ethiopia");
   assert.match(advice.text, /まずEthiopia（10袋中6\.7袋）/);
   assert.equal(adviceFor("weak", "りんご", o, r, (l) => l).pick, null);
+});
+
+test("dominantLevel picks the top clear origin or roast only for origin/roast kinds", () => {
+  const data = sample();
+  const attrs = beanAttributes(data.beans);
+  const berryNode = data.nodes.get(JSON.stringify(berry));
+  const chocNode = data.nodes.get(JSON.stringify(choc));
+  assert.equal(dominantLevel(data, attrs, berryNode, "origin")?.level, "Ethiopia");
+  assert.equal(dominantLevel(data, attrs, chocNode, "roast")?.level, "dark");
+  assert.equal(dominantLevel(data, attrs, berryNode, "both"), null);
+  assert.equal(dominantLevel(data, attrs, berryNode, "weak"), null);
+  assert.equal(dominantLevel(data, null, berryNode, "origin"), null);
 });
 
 test("character data covers the analysed flavors", () => {

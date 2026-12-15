@@ -150,6 +150,13 @@ export function bestLevel(share) {
   );
 }
 
+// Most likely origin or roast level for flavors clearly dominated by one of them.
+export function dominantLevel(data, attributes, node, kind) {
+  if (!attributes || (kind !== "origin" && kind !== "roast")) return null;
+  const best = bestLevel(shareBy(data, attributes, node, kind));
+  return best ? { kind, level: best.level, p: best.p } : null;
+}
+
 // One-line advice shown above the detail, e.g. "…なら、まず深煎り（10袋中7.2袋）".
 export function adviceFor(kind, name, origin, roast, label) {
   const o = bestLevel(origin);
