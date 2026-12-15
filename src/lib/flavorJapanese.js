@@ -66,7 +66,20 @@ export const FLAVOR_JA = {
   Walnut: "くるみ",
 };
 export const flavorName = (name) => FLAVOR_JA[name] || name;
-export const flavorPath = (path) => path.map(flavorName).join(" ＞ ");
+
+// Tags that repeat their parent's English name (Spices > Spices など) get
+// their own Japanese name, so the wheel and paths never show the same word twice.
+const PATH_JA = new Map(
+  [
+    [["Floral", "Floral"], "花"],
+    [["Spices", "Spices"], "香辛料・紅茶"],
+    [["Sweet", "Brown Sugar"], "砂糖・カラメル"],
+  ].map(([path, name]) => [path.join(">"), name]),
+);
+export const flavorNodeName = (path) =>
+  PATH_JA.get(path.join(">")) ?? flavorName(path.at(-1));
+export const flavorPath = (path) =>
+  path.map((_, i) => flavorNodeName(path.slice(0, i + 1))).join(" ＞ ");
 const PROCESS_JA = {
   Anaerobic: "嫌気性発酵",
   Honey: "ハニー",
@@ -86,7 +99,12 @@ export const processName = (value) => PROCESS_JA[value] || value || "不明";
 export const roastName = (value) => ROAST_JA[value] || value || "不明";
 
 export function formatPrice(value, currency = "USD") {
-  if (value === undefined || value === null || value === "" || isNaN(Number(value))) {
+  if (
+    value === undefined ||
+    value === null ||
+    value === "" ||
+    isNaN(Number(value))
+  ) {
     return "価格不明";
   }
   const num = Number(value);
@@ -107,11 +125,15 @@ export function formatPrice(value, currency = "USD") {
 }
 
 export function formatConfidence(confidence) {
-  if (confidence === undefined || confidence === null || confidence === "" || isNaN(Number(confidence))) {
+  if (
+    confidence === undefined ||
+    confidence === null ||
+    confidence === "" ||
+    isNaN(Number(confidence))
+  ) {
     return "不明";
   }
   const val = Number(confidence);
   const percent = Math.round(val * 100);
   return `${percent}% (${val.toFixed(2)})`;
 }
-

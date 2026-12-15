@@ -1,13 +1,13 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { csvFormat } from "d3-dsv";
 import { hierarchy, partition } from "d3-hierarchy";
 import {
   buildFlavorData,
   buildFlavorNetwork,
+  MAX_BEANS,
   parseFlavorPaths,
   pathId,
-  MAX_BEANS,
   toggleFlavorSelection,
 } from "./flavorData.js";
 

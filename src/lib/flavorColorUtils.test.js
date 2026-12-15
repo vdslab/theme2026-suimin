@@ -1,8 +1,8 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 import { csvFormat } from "d3-dsv";
 import config from "../data/flavorColors.json" with { type: "json" };
-import { getFlavorColor, getFlavorAppearance } from "./flavorColorUtils.js";
+import { getFlavorAppearance, getFlavorColor } from "./flavorColorUtils.js";
 import { buildFlavorData } from "./flavorData.js";
 
 test("first levels use fixed JSON colors and second levels inherit their hue", () => {

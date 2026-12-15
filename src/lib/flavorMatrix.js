@@ -41,12 +41,17 @@ export function plainColor(v, strength = Math.abs(v) / 2) {
 export const VSUP_BINS = [8, 4, 2, 1];
 export const UNCERTAINTY_JA = ["確か", "やや確か", "不確か", "とても不確か"];
 const FADE = [0, 0.25, 0.55];
-export function vsupColor(v, level) {
-  if (level >= 3) return MATRIX_COLORS.neutral;
+// The value a cell is shown as: the center of its bin (0 when very uncertain).
+export function vsupValue(v, level) {
+  if (level >= 3) return 0;
   const nb = VSUP_BINS[level];
   const w = 4 / nb;
   const bin = Math.min(nb - 1, Math.max(0, Math.floor((v + 2) / w)));
-  const center = -2 + (bin + 0.5) * w;
+  return -2 + (bin + 0.5) * w;
+}
+export function vsupColor(v, level) {
+  if (level >= 3) return MATRIX_COLORS.neutral;
+  const center = vsupValue(v, level);
   const base = plainColor(center, Math.abs(center) / 2);
   return FADE[level] ? mix(MATRIX_COLORS.neutral, base, FADE[level]) : base;
 }
@@ -135,7 +140,7 @@ export function matrixOrders(matrix, { rowGroups = 4, columnGroups = 4 } = {}) {
   };
 }
 
-// Only fairly certain cells count when naming groups and picking highlights.
+// Only fairly certain cells count when naming groups.
 const sure = (c) => (c.level <= 1 ? c.v : 0);
 const groupsInOrder = (order, groups) => {
   const seen = new Map();
@@ -184,27 +189,4 @@ export function matrixGroupNotes(matrix, similar, { name, origin } = {}) {
     return { ...g, lines: [top ? `${rowName(top.node)}が多い` : ""] };
   });
   return { rows, cols };
-}
-
-// The strongest, fairly certain cells, one per origin, for the sentences
-// shown above the table.
-export function matrixHighlights(matrix, n = 3) {
-  const cells = [];
-  matrix.cells.forEach((row, i) => {
-    row.forEach((c, j) => {
-      if (c.level === 0 && c.v > 0.5) cells.push({ i, j, ...c });
-    });
-  });
-  cells.sort((a, b) => b.v - a.v || b.p - a.p);
-  const out = [];
-  const usedOrigins = new Set();
-  const usedRows = new Set();
-  for (const c of cells) {
-    if (usedOrigins.has(c.j) || usedRows.has(c.i)) continue;
-    usedOrigins.add(c.j);
-    usedRows.add(c.i);
-    out.push(c);
-    if (out.length === n) break;
-  }
-  return out;
 }

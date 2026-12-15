@@ -4,7 +4,7 @@
 // the data may be published, but the raw dataset (or a substantial, trivially transformed
 // portion) may not, and source_url must be kept. So this keeps only the fields the app
 // displays, for products that carry flavor tags. Seller descriptions (tasting_notes_raw)
-// are deliberately left out; `npm run dev` adds them locally from the private JSON.
+// are deliberately left out.
 //
 // Mis-extracted tags (honey process, the coffee cherry, orange blossom, …) are
 // dropped with the same rules as scripts/flavor_analysis.py (src/lib/flavorCorrections.js).
@@ -16,7 +16,7 @@ import { csvParse } from "d3-dsv";
 import { keepTag } from "../src/lib/flavorCorrections.js";
 import { aggregateFlavorRows } from "../src/lib/flavorData.js";
 
-const VERSION = process.env.ROASTERDB_VERSION || "2026.11";
+const VERSION = process.env.ROASTERDB_VERSION || "2026.12";
 const source = new URL(
   `../data/private/roasterdb/${VERSION}/roasterdb_export.csv`,
   import.meta.url,

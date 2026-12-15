@@ -7,7 +7,7 @@ import {
   getFlavorAppearance,
 } from "../lib/flavorColorUtils.js";
 import { pathId } from "../lib/flavorData.js";
-import { flavorName, flavorPath } from "../lib/flavorJapanese";
+import { flavorNodeName, flavorPath } from "../lib/flavorJapanese";
 import {
   beanAttributes,
   dominantLevel,
@@ -119,7 +119,7 @@ export default function SunburstFlavorChart({
       const dominantNote = dominantText
         ? `\n最も見つかりやすい${dominant.kind === "origin" ? "産地" : "焙煎度"}：${dominantText}（10袋中${formatBags(dominant.p)}袋）`
         : "";
-      const title = `${flavorName(n.data.name)}（${KIND_JA[c.kind]}）\n産地で説明できる ${c.origin}% ／ 焙煎で説明できる ${c.roast}%${dominantNote}`;
+      const title = `${flavorNodeName(n.data.path)}（${KIND_JA[c.kind]}）\n産地で説明できる ${c.origin}% ／ 焙煎で説明できる ${c.roast}%${dominantNote}`;
       const part = (key, x0, x1, fill) => ({
         key: `${n.data.id}-${key}`,
         id: n.data.id,
@@ -162,10 +162,12 @@ export default function SunburstFlavorChart({
       >
         <span>選択中</span>
         <ol>
-          {selected?.path.map((name, index) => (
+          {selected?.path.map((_, index) => (
             <li key={pathId(selected.path.slice(0, index + 1))}>
               {index === selected.path.length - 1 ? (
-                <span aria-current="location">{flavorName(name)}</span>
+                <span aria-current="location">
+                  {flavorNodeName(selected.path.slice(0, index + 1))}
+                </span>
               ) : (
                 <button
                   type="button"
@@ -173,7 +175,7 @@ export default function SunburstFlavorChart({
                     onSelect(pathId(selected.path.slice(0, index + 1)))
                   }
                 >
-                  {flavorName(name)}
+                  {flavorNodeName(selected.path.slice(0, index + 1))}
                 </button>
               )}
             </li>
@@ -195,7 +197,7 @@ export default function SunburstFlavorChart({
               .descendants()
               .filter((n) => n.depth && n.value)
               .map((n, index) => {
-                const label = sunburstLabel(n, sunburstLabelLines(n.data.name));
+                const label = sunburstLabel(n, sunburstLabelLines(n.data.path));
                 const clipId = `${clipPrefix}-arc-${index}`;
                 const active = selectedIds.includes(n.data.id);
                 const appearance = getFlavorAppearance(n.data.path, {
