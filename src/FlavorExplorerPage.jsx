@@ -130,7 +130,7 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
       <div className="flavor-section-heading flavor-network-heading">
         <div>
           {/* The tab above already names the table. */}
-          <h2>どの産地でどの味に出会えるか</h2>
+          <h2>味 × 産地の早見表</h2>
           <p>
             赤が濃いほど、その産地の豆にその味が多く書かれています（青は少ない）。産地の名前やマスを押すと、その産地の味の傾向が出ます。味の名前を押すと、「味を選ぶ」でその味の詳細が開きます。
           </p>
