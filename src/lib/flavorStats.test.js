@@ -78,7 +78,7 @@ test("advice names the strongest clear level for the flavor's character", () => 
   const r = shareBy(data, attrs, node, "roast");
   const advice = adviceFor("origin", "ブルーベリー", o, r, (l) => l);
   assert.equal(advice.pick.level, "Ethiopia");
-  assert.match(advice.text, /まずEthiopia（10袋中6\.7袋）/);
+  assert.match(advice.text, /なら、Ethiopia（10袋中6\.7袋）。/);
   assert.equal(adviceFor("weak", "りんご", o, r, (l) => l).pick, null);
 });
 

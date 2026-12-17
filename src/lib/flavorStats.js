@@ -157,7 +157,7 @@ export function dominantLevel(data, attributes, node, kind) {
   return best ? { kind, level: best.level, p: best.p } : null;
 }
 
-// One-line advice shown above the detail, e.g. "…なら、まず深煎り（10袋中7.2袋）".
+// One-line advice shown above the detail, e.g. "…なら、深煎り（10袋中7.2袋）".
 export function adviceFor(kind, name, origin, roast, label) {
   const o = bestLevel(origin);
   const r = bestLevel(roast);
@@ -181,5 +181,5 @@ export function adviceFor(kind, name, origin, roast, label) {
       pick: first,
     };
   const pick = first ?? second;
-  return { text: `${want}、まず${part(pick)}。`, pick };
+  return { text: `${want}、${part(pick)}。`, pick };
 }
