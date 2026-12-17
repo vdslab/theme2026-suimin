@@ -124,8 +124,21 @@ function MatrixSection({ data, attributes, onSelect }) {
   // Order and colors are fixed to the proposed ones here; the plain variants
   // for the evaluation live at #matrix-plain.
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the origin from the keyboard
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the origin from the keyboard
     <section
       className={`flavor-card flavor-matrix-card${open ? " has-origin" : ""}`}
+      onClick={(e) => {
+        // Clicking anywhere but a cell, label, control or the origin panel
+        // closes the origin.
+        if (
+          open &&
+          !e.target.closest(
+            "rect, text, button, a, details, .flavor-matrix-side",
+          )
+        )
+          closeOrigin();
+      }}
     >
       <div className="flavor-section-heading flavor-network-heading">
         <div>
