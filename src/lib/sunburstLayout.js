@@ -127,3 +127,26 @@ export function sunburstLabel(node, text) {
   }
   return best;
 }
+
+// Largest wheel radius that keeps every outer label inside the viewport.
+// A label at angle a (clockwise from 12 o'clock) runs outward from
+// wheel radius + offset for length px; its far end must stay within the box,
+// with half its height on the perpendicular axis.
+export function fitWheelRadius(width, height, labels, margin = 12) {
+  let best = Infinity;
+  for (const { angle, offset, length, halfHeight } of labels) {
+    const ux = Math.abs(Math.sin(angle));
+    const uy = Math.abs(Math.cos(angle));
+    for (const [along, across, half] of [
+      [ux, uy, width / 2],
+      [uy, ux, height / 2],
+    ]) {
+      if (along < 1e-6) continue;
+      best = Math.min(
+        best,
+        (half - margin - halfHeight * across) / along - offset - length,
+      );
+    }
+  }
+  return Math.max(0, best);
+}

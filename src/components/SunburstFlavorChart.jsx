@@ -18,6 +18,7 @@ import {
 } from "../lib/flavorStats.js";
 import { sunburstLabelLines } from "../lib/sunburstLabels.js";
 import {
+  fitWheelRadius,
   sunburstHierarchy,
   sunburstLabel,
   sunburstNodeForId,
@@ -34,6 +35,7 @@ const RING_TOTAL_MAX = 30;
 const RING_MIN = 1.5;
 const RING_LABEL_GAP = 5;
 const RING_LABEL_MIN_RADIUS = 160;
+const RING_LABEL_EDGE = 4;
 // Thickness in px (the SVG is drawn 1 unit = 1 px), shared with the legend.
 const ringThickness = (total) =>
   RING_MIN +
@@ -47,6 +49,20 @@ export const RING_COLORS = {
 const RING_LABEL_COLORS = {
   origin: "#2f5b50",
   roast: "#6f3a1f",
+};
+// Long names run far outward and would shrink the wheel, so they wrap.
+const RING_LABEL_LINES = {
+  パプアニューギニア: ["パプア", "ニューギニア"],
+};
+const ringLabelLines = (text) => RING_LABEL_LINES[text] ?? [text];
+// Width of a ring label line in the viewport's font, so the wheel is sized to
+// the real text rather than a 1em-per-character guess.
+let measureContext;
+const textWidth = (text, fontSize, element) => {
+  measureContext ??= document.createElement("canvas").getContext("2d");
+  const style = element ? getComputedStyle(element) : null;
+  measureContext.font = `700 ${fontSize}px ${style?.fontFamily ?? "sans-serif"}`;
+  return measureContext.measureText(text).width;
 };
 const ringCharacter = (node) =>
   flavorCharacter(node.id) ??
@@ -64,6 +80,15 @@ export default function SunburstFlavorChart({
   const viewportRef = useRef(null);
   const clipPrefix = useId();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  // Re-measure label widths once the web font has replaced the fallback.
+  const [, setFontsLoaded] = useState(false);
+  useEffect(() => {
+    let active = true;
+    document.fonts?.ready.then(() => active && setFontsLoaded(true));
+    return () => {
+      active = false;
+    };
+  }, []);
   useEffect(() => {
     const element = viewportRef.current;
     const observer = new ResizeObserver(([entry]) => {
@@ -78,15 +103,69 @@ export default function SunburstFlavorChart({
     [attributes, data.beans],
   );
   const radius = sunburstRadius(viewport.width, viewport.height);
-  const ringLabelFontSize =
+  // Leaf angles do not depend on the radius, so the ring and its labels are
+  // worked out first and the wheel is then sized to keep every label in view.
+  const ringItems = useMemo(() => {
+    const root = sunburstHierarchy(data.root);
+    partition().size([2 * Math.PI, 1])(root);
+    const items = [];
+    for (const n of root.leaves().filter((leaf) => leaf.value)) {
+      const c = ringCharacter(n.data);
+      if (!c) continue;
+      const share = (c.shareLo + c.shareHi) / 200;
+      const dominant = dominantLevel(data, resolvedAttributes, n.data, c.kind);
+      const dominantText = dominant
+        ? dominant.kind === "origin"
+          ? translateCountry(dominant.level)
+          : ROAST_JA[dominant.level]
+        : null;
+      const dominantNote = dominantText
+        ? `\n最も見つかりやすい${dominant.kind === "origin" ? "産地" : "焙煎度"}：${dominantText}（10袋中${formatBags(dominant.p)}袋）`
+        : "";
+      items.push({
+        id: n.data.id,
+        x0: n.x0,
+        x1: n.x1,
+        mid: n.x0 + (n.x1 - n.x0) * (1 - share),
+        weak: c.kind === "weak",
+        thickness: ringThickness(c.roast + c.origin),
+        label: dominantText && {
+          lines: ringLabelLines(dominantText),
+          fill: RING_LABEL_COLORS[dominant.kind],
+        },
+        title: `${flavorNodeName(n.data.path)}（${KIND_JA[c.kind]}）\n産地で説明できる ${c.origin}% ／ 焙煎で説明できる ${c.roast}%${dominantNote}`,
+      });
+    }
+    return items;
+  }, [data, resolvedAttributes]);
+  const ringOnlyRadius = Math.max(0, radius - RING_MAX - RING_GAP);
+  let ringLabelFontSize =
     radius >= RING_LABEL_MIN_RADIUS
       ? Math.max(8, Math.min(11, radius / 30))
       : 0;
-  const outerBand =
-    ringLabelFontSize > 0
-      ? Math.max(RING_MAX, Math.ceil(ringLabelFontSize * 5.2 + RING_LABEL_GAP + 14))
-      : RING_MAX;
-  const wheelRadius = Math.max(0, radius - outerBand - RING_GAP);
+  let wheelRadius = ringOnlyRadius;
+  if (ringLabelFontSize > 0) {
+    const fitted = fitWheelRadius(
+      viewport.width,
+      viewport.height,
+      ringItems
+        .filter((item) => item.label)
+        .map((item) => ({
+          angle: (item.x0 + item.x1) / 2,
+          offset: RING_GAP + item.thickness + RING_LABEL_GAP,
+          length: Math.max(
+            ...item.label.lines.map((line) =>
+              textWidth(line, ringLabelFontSize, viewportRef.current),
+            ),
+          ),
+          halfHeight: ringLabelFontSize * 0.6 * item.label.lines.length,
+        })),
+      RING_LABEL_EDGE,
+    );
+    // Too cramped for labels to leave a readable wheel: drop them instead.
+    if (fitted < ringOnlyRadius * 0.6) ringLabelFontSize = 0;
+    else wheelRadius = Math.min(ringOnlyRadius, fitted);
+  }
   const { root, shape, ring, ringLabels } = useMemo(() => {
     const root = sunburstHierarchy(data.root);
     partition().size([2 * Math.PI, wheelRadius])(root);
@@ -103,54 +182,39 @@ export default function SunburstFlavorChart({
       .innerRadius(wheelRadius + RING_GAP);
     const ring = [];
     const ringLabels = [];
-    for (const n of root.leaves().filter((leaf) => leaf.value)) {
-      const c = ringCharacter(n.data);
-      if (!c) continue;
-      const total = c.roast + c.origin;
-      const outer = wheelRadius + RING_GAP + ringThickness(total);
-      const share = (c.shareLo + c.shareHi) / 200;
-      const mid = n.x0 + (n.x1 - n.x0) * (1 - share);
-      const dominant = dominantLevel(data, resolvedAttributes, n.data, c.kind);
-      const dominantText = dominant
-        ? dominant.kind === "origin"
-          ? translateCountry(dominant.level)
-          : ROAST_JA[dominant.level]
-        : null;
-      const dominantNote = dominantText
-        ? `\n最も見つかりやすい${dominant.kind === "origin" ? "産地" : "焙煎度"}：${dominantText}（10袋中${formatBags(dominant.p)}袋）`
-        : "";
-      const title = `${flavorNodeName(n.data.path)}（${KIND_JA[c.kind]}）\n産地で説明できる ${c.origin}% ／ 焙煎で説明できる ${c.roast}%${dominantNote}`;
+    for (const item of ringItems) {
+      const outer = wheelRadius + RING_GAP + item.thickness;
       const part = (key, x0, x1, fill) => ({
-        key: `${n.data.id}-${key}`,
-        id: n.data.id,
+        key: `${item.id}-${key}`,
+        id: item.id,
         d: ringArc.outerRadius(outer)({ startAngle: x0, endAngle: x1 }),
         fill,
-        title,
+        title: item.title,
       });
-      if (c.kind === "weak") {
-        ring.push(part("weak", n.x0, n.x1, RING_COLORS.weak));
+      if (item.weak) {
+        ring.push(part("weak", item.x0, item.x1, RING_COLORS.weak));
       } else {
         ring.push(
-          part("origin", n.x0, mid, RING_COLORS.origin),
-          part("roast", mid, n.x1, RING_COLORS.roast),
+          part("origin", item.x0, item.mid, RING_COLORS.origin),
+          part("roast", item.mid, item.x1, RING_COLORS.roast),
         );
       }
-      if (dominantText && ringLabelFontSize > 0) {
-        const angle = (((n.x0 + n.x1) / 2) * 180) / Math.PI;
+      if (item.label && ringLabelFontSize > 0) {
+        const angle = (((item.x0 + item.x1) / 2) * 180) / Math.PI;
         const leftSide = angle >= 180;
         const labelRadius = outer + RING_LABEL_GAP;
         ringLabels.push({
-          id: n.data.id,
-          text: dominantText,
-          fill: RING_LABEL_COLORS[dominant.kind],
+          id: item.id,
+          lines: item.label.lines,
+          fill: item.label.fill,
           textAnchor: leftSide ? "end" : "start",
           transform: `rotate(${angle - 90}) translate(${labelRadius},0)${leftSide ? " rotate(180)" : ""}`,
-          title,
+          title: item.title,
         });
       }
     }
     return { root, shape, ring, ringLabels };
-  }, [data, resolvedAttributes, wheelRadius, ringLabelFontSize]);
+  }, [data.root, ringItems, wheelRadius, ringLabelFontSize]);
   const selected = sunburstNodeForId(root, selectedIds.at(-1))?.data;
   return (
     <>
@@ -308,7 +372,17 @@ export default function SunburstFlavorChart({
                     onMouseLeave={() => setHoveredId(null)}
                     onClick={() => onSelect(l.id)}
                   >
-                    {l.text}
+                    {l.lines.map((line, i) => (
+                      <tspan
+                        key={line}
+                        x="0"
+                        dy={
+                          i === 0 ? `${-0.6 * (l.lines.length - 1)}em` : "1.2em"
+                        }
+                      >
+                        {line}
+                      </tspan>
+                    ))}
                     <title>{l.title}</title>
                   </text>
                 ))}

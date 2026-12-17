@@ -6,6 +6,7 @@ import { buildFlavorData, buildFlavorNetwork, pathId } from "./flavorData.js";
 import { FLAVOR_JA, flavorName, flavorPath } from "./flavorJapanese.js";
 import { sunburstLabelLines } from "./sunburstLabels.js";
 import {
+  fitWheelRadius,
   sunburstHierarchy,
   sunburstLabel,
   sunburstNodeForId,
@@ -261,5 +262,32 @@ test("branch tags like Roasted remain visible when window size is reduced", () =
       `Roasted should be visible at width ${width}`,
     );
     assert.ok(label.fontSize > 0);
+  }
+});
+
+test("outer labels end inside the viewport at the fitted wheel radius", () => {
+  const labels = [0.3, 1.6, 3.5, 4.0, 5.9].map((angle) => ({
+    angle,
+    offset: 40,
+    length: 9 * 11,
+    halfHeight: 6,
+  }));
+  for (const [width, height] of [
+    [900, 700],
+    [700, 900],
+  ]) {
+    const r = fitWheelRadius(width, height, labels);
+    assert.ok(r > 0);
+    for (const { angle, offset, length, halfHeight } of labels) {
+      const end = r + offset + length;
+      const x =
+        end * Math.abs(Math.sin(angle)) +
+        halfHeight * Math.abs(Math.cos(angle));
+      const y =
+        end * Math.abs(Math.cos(angle)) +
+        halfHeight * Math.abs(Math.sin(angle));
+      assert.ok(x <= width / 2 - 12 + 1e-9);
+      assert.ok(y <= height / 2 - 12 + 1e-9);
+    }
   }
 });
