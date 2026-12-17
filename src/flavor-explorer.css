@@ -184,6 +184,8 @@
 .flavor-character-ring path,.flavor-character-ring-labels text{cursor:pointer}
 .flavor-ring-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:#79634f;align-items:center}
 .flavor-ring-key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* 帯の色・文字の意味・太さを、幅に関係なくいつも3行に分ける */
+.flavor-ring-row{flex-basis:100%}
 .flavor-ring-scale{display:inline-flex;align-items:flex-end;gap:10px}
 .flavor-ring-scale>span{display:inline-flex;align-items:flex-end;gap:3px}
 .flavor-ring-scale b{display:inline-block;width:14px;background:#4f8a7a;border-radius:1px}

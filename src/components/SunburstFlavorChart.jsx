@@ -422,8 +422,10 @@ export default function SunburstFlavorChart({
           <i style={{ background: RING_COLORS.weak }} />
           どこでも出会える
         </span>
-        <span>外周の文字＝一番見つかりやすい産地／焙煎度</span>
-        <span className="flavor-ring-scale">
+        <span className="flavor-ring-row">
+          外周の文字＝一番見つかりやすい産地／焙煎度
+        </span>
+        <span className="flavor-ring-row flavor-ring-scale">
           太さ＝決まりやすさ（焙煎＋産地）
           {RING_SAMPLES.map((t) => (
             <span key={t}>
