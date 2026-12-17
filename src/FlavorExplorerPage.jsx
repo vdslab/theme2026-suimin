@@ -90,7 +90,7 @@ function useTableSlide(open) {
   return { ref, measure };
 }
 
-function MatrixSection({ data, attributes, selectedId, onSelect }) {
+function MatrixSection({ data, attributes, onSelect }) {
   const [level, setLevel] = useState("mid");
   const { matrix, orders, notes } = useFlavorMatrix(data, attributes, level);
   const [cell, setCell] = useState(null);
@@ -186,7 +186,6 @@ function MatrixSection({ data, attributes, selectedId, onSelect }) {
             color="vsup"
             transpose
             align={open ? "start" : "center"}
-            selectedId={selectedId}
             onSelectRow={onSelect}
             onHover={setCell}
             selectedOrigin={origin}
@@ -365,7 +364,6 @@ export default function FlavorExplorerPage() {
             <MatrixSection
               data={data}
               attributes={attributes}
-              selectedId={selectedId}
               onSelect={selectAndShow}
             />
           )}
