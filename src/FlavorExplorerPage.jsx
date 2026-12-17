@@ -309,7 +309,15 @@ export default function FlavorExplorerPage() {
             className={`flavor-main${open ? " is-open" : ""}`}
             hidden={view !== "wheel"}
           >
-            <section className="flavor-card flavor-sunburst-card">
+            {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape closes the detail from the keyboard */}
+            {/* biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes the detail from the keyboard */}
+            <section
+              className="flavor-card flavor-sunburst-card"
+              onClick={(e) => {
+                // Clicking anywhere but a flavor, ring or button closes the detail.
+                if (open && !e.target.closest("path, text, button, a")) close();
+              }}
+            >
               <div className="flavor-section-heading flavor-network-heading">
                 <div>
                   <h2>味を選ぶ</h2>
