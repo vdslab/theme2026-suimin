@@ -157,12 +157,12 @@ export function dominantLevel(data, attributes, node, kind) {
   return best ? { kind, level: best.level, p: best.p } : null;
 }
 
-// One-line advice shown above the detail, e.g. "…なら、深煎り（10袋中7.2袋）".
+// One-line advice shown above the detail, e.g. "…なら、深煎り（10杯中7.2杯）".
 export function adviceFor(kind, name, origin, roast, label) {
   const o = bestLevel(origin);
   const r = bestLevel(roast);
-  const part = (row) => `${label(row.level)}（10袋中${bags(row.p)}袋）`;
-  const want = `${name}の味が書かれた豆が欲しいなら`;
+  const part = (row) => `${label(row.level)}（10杯中${bags(row.p)}杯）`;
+  const want = `${name}の味が書かれたコーヒーを飲みたいなら`;
   if (kind === "weak")
     return {
       text: `${name}は、どの産地・焙煎度の豆でも同じくらい出会える味です。`,

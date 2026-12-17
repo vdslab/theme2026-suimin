@@ -120,7 +120,7 @@ export default function SunburstFlavorChart({
           : ROAST_JA[dominant.level]
         : null;
       const dominantNote = dominantText
-        ? `\n最も見つかりやすい${dominant.kind === "origin" ? "産地" : "焙煎度"}：${dominantText}（10袋中${formatBags(dominant.p)}袋）`
+        ? `\n最も見つかりやすい${dominant.kind === "origin" ? "産地" : "焙煎度"}：${dominantText}（10杯中${formatBags(dominant.p)}杯）`
         : "";
       items.push({
         id: n.data.id,

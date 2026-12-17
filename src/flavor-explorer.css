@@ -80,7 +80,9 @@
 .flavor-kind{align-self:flex-start;margin-top:6px;padding:2px 12px;border-radius:9999px;font-size:11px;font-weight:650;background:#f2e8d8;color:#493426}
 .flavor-advice{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #d4bea2;border-radius:10px}
 .flavor-advice>p:first-child{font-size:15px;font-weight:600;margin:0;line-height:1.6}
-.flavor-bags{display:flex;gap:5px;flex-wrap:wrap}
+/* 10杯はいつも1列。狭い画面では折り返さずにカップを縮める */
+.flavor-bags{display:grid;grid-template-columns:repeat(10,minmax(0,38px));gap:5px}
+.flavor-bags svg{width:100%;height:auto}
 .flavor-detail-note{font-size:10px;line-height:1.8;color:#79634f;margin:0}
 .flavor-detail-block h3{font-size:13px;font-weight:600;margin:0 0 4px}
 .flavor-bag-chart{width:100%;height:auto;display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}

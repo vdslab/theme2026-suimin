@@ -64,7 +64,7 @@ function MatrixOnly({ data, attributes, proposed }) {
         <p className="flavor-matrix-readout" aria-live="polite">
           {cell
             ? describeCell(matrix, cell[0], cell[1])
-            : "マスにカーソルを合わせると、件数と10袋中何袋かが出ます。"}
+            : "マスにカーソルを合わせると、件数と10杯中何杯かが出ます。"}
         </p>
         <div className="flavor-matrix-key">
           <MatrixLegend color={color} />

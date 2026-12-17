@@ -103,9 +103,9 @@ export default function OriginDetail({
           <p>
             {name} × <b>{flavorNodeName(f.node.path)}</b>：
             {f.cell.t.toLocaleString()}
-            袋中{f.cell.k}袋（10袋中{formatBags(f.cell.p)}
-            袋）。全体の平均（10袋中
-            {formatBags(f.cell.base)}袋）の{f.cell.ratio.toFixed(1)}
+            件中{f.cell.k}件（10杯中{formatBags(f.cell.p)}
+            杯）。全体の平均（10杯中
+            {formatBags(f.cell.base)}杯）の{f.cell.ratio.toFixed(1)}
             倍、確かさ：{UNCERTAINTY_JA[f.cell.level]}
           </p>
           {onSelectFlavor && (
@@ -137,7 +137,7 @@ export default function OriginDetail({
           </g>
         ))}
         <text x={W} y={TOP - 9} textAnchor="end" className="tick">
-          10袋中
+          10杯中
         </text>
         {sorted.map(({ i, node, cell }, r) => {
           const y = TOP + r * ROW_H;
@@ -187,7 +187,7 @@ export default function OriginDetail({
                 fill={vsupColor(cell.v, cell.level)}
               />
               <text x={W - 2} y={cy + 4} textAnchor="end" className="value">
-                {formatBags(cell.p)}袋
+                {formatBags(cell.p)}杯
               </text>
             </g>
           );

@@ -138,7 +138,7 @@ export function MatrixLegend({ color }) {
 
 export function describeCell(matrix, i, j) {
   const c = matrix.cells[i][j];
-  return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：${c.t.toLocaleString()}袋中${c.k}袋（10袋中${formatBags(c.p)}袋）、全体平均の${c.ratio.toFixed(2)}倍、確かさ：${UNCERTAINTY_JA[c.level]}`;
+  return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：${c.t.toLocaleString()}件中${c.k}件（10杯中${formatBags(c.p)}杯）、全体平均の${c.ratio.toFixed(2)}倍、確かさ：${UNCERTAINTY_JA[c.level]}`;
 }
 
 // One flavor label: the category swatch and the name. Clicking selects it.
@@ -470,5 +470,5 @@ export default function FlavorMatrix({
 // origin detail and the cell's color.
 export function describeCellShort(matrix, i, j) {
   const c = matrix.cells[i][j];
-  return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：10袋中${formatBags(c.p)}袋（平均の${c.ratio.toFixed(1)}倍）`;
+  return `${translateCountry(matrix.origins[j])} × ${rowLabel(matrix.rows[i])}：10杯中${formatBags(c.p)}杯（平均の${c.ratio.toFixed(1)}倍）`;
 }

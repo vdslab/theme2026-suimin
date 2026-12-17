@@ -29,32 +29,45 @@ export function characterForNode(node) {
   );
 }
 
-function Bag({ fill }) {
+function Cup({ fill }) {
   const clip = useId();
-  const body = "M5 9 L27 9 L29 41 Q29 43 27 43 L5 43 Q3 43 3 41 Z";
+  // Straight sides, so the filled height is proportional to the share.
+  const body = "M5 7 L27 7 L27 26.5 Q27 28 25.5 28 L6.5 28 Q5 28 5 26.5 Z";
   return (
-    <svg width="24" height="33" viewBox="0 0 32 44" aria-hidden="true">
+    <svg width="38" height="34" viewBox="0 0 36 32" aria-hidden="true">
       <defs>
         <clipPath id={clip}>
           <path d={body} />
         </clipPath>
       </defs>
+      <path
+        d="M27 11 Q33.5 10.5 33 15.5 Q32.5 20.5 27 20.5"
+        fill="none"
+        stroke="#6f4e37"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
       <path d={body} fill="#fffbf3" />
       <rect
         x="0"
-        y={43 - 34 * fill}
-        width="32"
-        height={34 * fill}
+        y={28 - 21 * fill}
+        width="36"
+        height={21 * fill}
         fill="#A8452A"
         clipPath={`url(#${clip})`}
       />
-      <path d={body} fill="none" stroke="#6f4e37" strokeWidth="1.5" />
       <path
-        d="M6 9 L8 3 L24 3 L26 9"
-        fill="#f2e8d8"
+        d={body}
+        fill="none"
         stroke="#6f4e37"
         strokeWidth="1.5"
         strokeLinejoin="round"
+      />
+      <path
+        d="M2 30.5 L30 30.5"
+        stroke="#6f4e37"
+        strokeWidth="1.5"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -66,7 +79,7 @@ export function TenBags({ p, label }) {
     <div className="flavor-bags" role="img" aria-label={label}>
       {Array.from({ length: 10 }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: fixed ten bags
-        <Bag key={i} fill={Math.max(0, Math.min(1, bags - i))} />
+        <Cup key={i} fill={Math.max(0, Math.min(1, bags - i))} />
       ))}
     </div>
   );
@@ -92,7 +105,7 @@ function BagChart({ rows, base, labelWidth = 92 }) {
       viewBox={`0 0 ${W} ${H}`}
       className="flavor-bag-chart"
       role="img"
-      aria-label="10袋中何袋かの図"
+      aria-label="10杯中何杯かの図"
     >
       {ticks.map((t) => (
         <g key={t}>
@@ -104,7 +117,7 @@ function BagChart({ rows, base, labelWidth = 92 }) {
             stroke="#eadcc9"
           />
           <text x={x(t)} y={H - 6} textAnchor="middle" className="tick">
-            {t}袋
+            {t}杯
           </text>
         </g>
       ))}
@@ -128,7 +141,7 @@ function BagChart({ rows, base, labelWidth = 92 }) {
         return (
           <g key={r.key ?? r.level} opacity={r.uncertain ? 0.35 : 1}>
             <title>
-              {`${r.label}：${r.t.toLocaleString()}袋中${r.k}袋（10袋中${formatBags(r.p)}袋、95%の範囲 ${formatBags(r.lo)}〜${formatBags(r.hi)}袋）${r.uncertain ? "。件数が少なく確かでない" : ""}`}
+              {`${r.label}：${r.t.toLocaleString()}件中${r.k}件（10杯中${formatBags(r.p)}杯、95%の範囲 ${formatBags(r.lo)}〜${formatBags(r.hi)}杯）${r.uncertain ? "。件数が少なく確かでない" : ""}`}
             </title>
             {!r.inline && (
               <text
@@ -158,7 +171,7 @@ function BagChart({ rows, base, labelWidth = 92 }) {
             />
             {!r.inline && (
               <text x={W - 4} y={cy + 4} textAnchor="end" className="value">
-                {formatBags(r.p)}袋
+                {formatBags(r.p)}杯
               </text>
             )}
           </g>
@@ -199,7 +212,7 @@ function OriginRoastChart({ cross }) {
       viewBox={`0 0 ${W} ${H}`}
       className="flavor-bag-chart"
       role="img"
-      aria-label="産地と焙煎度ごとの10袋中何袋かの図"
+      aria-label="産地と焙煎度ごとの10杯中何杯かの図"
     >
       {ticks.map((t) => (
         <g key={t}>
@@ -211,7 +224,7 @@ function OriginRoastChart({ cross }) {
             stroke="#eadcc9"
           />
           <text x={x(t)} y={H - 6} textAnchor="middle" className="tick">
-            {t}袋
+            {t}杯
           </text>
         </g>
       ))}
@@ -235,7 +248,7 @@ function OriginRoastChart({ cross }) {
               .map((r) => (
                 <g key={r.key} opacity={r.uncertain ? 0.3 : 1}>
                   <title>
-                    {`${r.label} × ${ROAST_JA[r.roast]}：${r.t}袋中${r.k}袋（10袋中${formatBags(r.p)}袋）${r.uncertain ? "。件数が少なく確かでない" : ""}`}
+                    {`${r.label} × ${ROAST_JA[r.roast]}：${r.t}件中${r.k}件（10杯中${formatBags(r.p)}杯）${r.uncertain ? "。件数が少なく確かでない" : ""}`}
                   </title>
                   <line
                     x1={x(r.lo * 10)}
@@ -276,7 +289,7 @@ export default function FlavorDetail({ data, attributes, node }) {
   if (!node || !stats) {
     return (
       <div className="flavor-detail-empty">
-        左の図から味を選ぶと、産地・焙煎度ごとに「10袋中何袋」その味に出会えるかを表示します。
+        左の図から味を選ぶと、産地・焙煎度ごとに「10杯中何杯」その味に出会えるかを表示します。
       </div>
     );
   }
@@ -360,10 +373,10 @@ export default function FlavorDetail({ data, attributes, node }) {
         <p>{advice.text}</p>
         <TenBags
           p={pick ? pick.p : stats.origin.base}
-          label={`10袋中${formatBags(pick ? pick.p : stats.origin.base)}袋`}
+          label={`10杯中${formatBags(pick ? pick.p : stats.origin.base)}杯`}
         />
         <p className="flavor-detail-note">
-          全体の平均は10袋中{formatBags(stats.origin.base)}袋。
+          全体の平均は10杯中{formatBags(stats.origin.base)}杯。
         </p>
       </div>
       {primary}
@@ -374,7 +387,7 @@ export default function FlavorDetail({ data, attributes, node }) {
         ))}
       </details>
       <p className="flavor-detail-note">
-        点は10袋中何袋、横線は95%の範囲、点線は全体の平均。薄い行は確かでない値です。
+        点は10杯中何杯、横線は95%の範囲、点線は全体の平均。薄い行は確かでない値です。
       </p>
     </div>
   );
