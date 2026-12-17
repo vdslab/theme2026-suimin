@@ -180,6 +180,8 @@
 /* 右の欄は産地を選んだときだけ。凡例は見出しの右、マスの件数は説明文の下 */
 .flavor-matrix-tools{display:flex;align-items:flex-start;gap:20px;flex-shrink:0}
 .flavor-matrix-tools .flavor-matrix-key{flex-wrap:nowrap;align-items:center;gap:12px}
+/* 凡例の文字が小さすぎないよう1.25倍に（評価用ページの凡例は元の大きさのまま） */
+.flavor-matrix-tools .flavor-matrix-key svg{width:350px;height:auto}
 .flavor-matrix-tools .flavor-detail-more{position:relative}
 .flavor-matrix-tools .flavor-detail-more .flavor-note{position:absolute;right:0;top:100%;z-index:5;width:340px;padding:12px 14px;background:#fffbf3;border:1px solid #dccbb5;border-radius:10px;box-shadow:0 6px 18px #4934261f}
 /* 出ても消えても高さが変わらないよう、高さを決めて1行に収める（変わると表が縮む） */

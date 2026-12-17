@@ -190,7 +190,23 @@ export default function FlavorMatrix({
   const o = orders[order];
   const { cw, rh, font } =
     SIZES[transpose ? `${level}T` : level] ?? SIZES[level];
-  const { labw, top, noteW, noteH } = transpose ? FRAME_T : FRAME;
+  const { labw, top: frameTop, noteW, noteH } = transpose ? FRAME_T : FRAME;
+  // Slanted column labels need only as much room as the longest one, so the
+  // table grows when the labels are short (mid level).
+  const top = transpose
+    ? Math.min(
+        frameTop,
+        Math.ceil(
+          17 +
+            Math.max(
+              ...matrix.rows.map((n) => Array.from(rowLabel(n)).length),
+            ) *
+              font *
+              Math.sin((55 * Math.PI) / 180) +
+            8,
+        ),
+      )
+    : frameTop;
   // Both axes in table terms: R goes down, C goes across.
   const { R, C } = useMemo(() => {
     // A gap between groups: SCA categories in wheel order, clusters otherwise.
