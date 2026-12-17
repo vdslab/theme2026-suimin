@@ -85,6 +85,7 @@
 .flavor-bags svg{width:100%;height:auto}
 .flavor-detail-note{font-size:10px;line-height:1.8;color:#79634f;margin:0}
 .flavor-detail-block h3{font-size:13px;font-weight:600;margin:0 0 4px}
+.flavor-nowrap{white-space:nowrap}
 .flavor-bag-chart{width:100%;height:auto;display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
 .flavor-bag-chart .label{font-size:11px;fill:#493426}
 .flavor-bag-chart .value,.flavor-bag-chart .tick{font-size:10px;fill:#79634f}

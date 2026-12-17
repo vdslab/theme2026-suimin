@@ -89,7 +89,12 @@ const niceMax = (v) => [1, 2, 3, 5, 10].find((m) => m >= v) ?? 10;
 
 // One row per level: dot at "bags out of 10", line for the 95% interval,
 // dashed line for the overall rate. Rows with little data are faded.
-function BagChart({ rows, base, labelWidth = 92 }) {
+// Labels are 11px; the column fits the longest one (パプアニューギニア is 9).
+const labelColumn = (rows) =>
+  Math.max(70, ...rows.map((r) => Array.from(r.label ?? "").length * 11 + 14));
+
+function BagChart({ rows, base }) {
+  const labelWidth = labelColumn(rows);
   const max = niceMax(Math.max(base, ...rows.map((r) => r.hi)) * 10);
   const W = 420;
   const rowH = 24;
@@ -320,7 +325,7 @@ export default function FlavorDetail({ data, attributes, node }) {
     <section className="flavor-detail-block">
       <h3>焙煎度ごと</h3>
       <p className="flavor-detail-note">{ROAST_NOTE}</p>
-      <BagChart rows={roastRows} base={stats.roast.base} labelWidth={70} />
+      <BagChart rows={roastRows} base={stats.roast.base} />
     </section>
   );
   const crossChart = (
@@ -370,7 +375,19 @@ export default function FlavorDetail({ data, attributes, node }) {
         </span>
       </div>
       <div className="flavor-advice">
-        <p>{advice.text}</p>
+        <p>
+          {/* Keep "（10杯中2.6杯）" on one line. */}
+          {advice.text.split(/(（[^）]*）)/).map((part, i) =>
+            part.startsWith("（") ? (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed split of one sentence
+              <span key={i} className="flavor-nowrap">
+                {part}
+              </span>
+            ) : (
+              part
+            ),
+          )}
+        </p>
         <TenBags
           p={pick ? pick.p : stats.origin.base}
           label={`10杯中${formatBags(pick ? pick.p : stats.origin.base)}杯`}
