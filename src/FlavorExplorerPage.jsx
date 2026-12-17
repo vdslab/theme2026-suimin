@@ -84,7 +84,7 @@ function useTableSlide(open) {
     el.style.transformOrigin = `${to.e - box.left}px ${to.f - box.top}px`;
     el.style.transform = `translate(${from.e - to.e}px, ${from.f - to.f}px) scale(${from.a / to.a})`;
     el.getBoundingClientRect();
-    el.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1)";
+    el.style.transition = "transform .7s cubic-bezier(.2,.8,.2,1)";
     el.style.transform = "";
   }, [open]);
   return { ref, measure };
