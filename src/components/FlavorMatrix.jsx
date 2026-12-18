@@ -246,7 +246,8 @@ export default function FlavorMatrix({
     0,
     ...R.notes.flatMap((g) => g.lines.map((line) => Array.from(line).length)),
   );
-  const W = gridR + (similar ? Math.max(noteW, 20 + noteChars * 11.5) : 12);
+  // Without notes, leave room for the last slanted column label.
+  const W = gridR + (similar ? Math.max(noteW, 20 + noteChars * 11.5) : 72);
   const H = gridB + (similar ? noteH : 6);
   // Cells are [flavor, origin] everywhere outside this component.
   const ij = (r, c) => (transpose ? [c, r] : [r, c]);

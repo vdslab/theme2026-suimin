@@ -17,12 +17,6 @@ export default function FlavorMatrixPage({ variant }) {
   const proposed = variant === "proposed";
   return (
     <main className="flavor-explorer">
-      <header className="flavor-header">
-        <div>
-          <span className="flavor-eyebrow">コーヒー研究室</span>
-          <h1>味と産地の早見表</h1>
-        </div>
-      </header>
       {error ? (
         <LoadError error={error} />
       ) : !data ? (
@@ -40,16 +34,24 @@ function MatrixOnly({ data, attributes, proposed }) {
   const color = proposed ? "vsup" : "plain";
   return (
     <>
-      <section className="flavor-card flavor-matrix-card">
-        <div className="flavor-section-heading">
-          <h2>どの産地でどの味に出会えるか</h2>
-          <p>
-            赤が濃いほど、その産地の豆に、その味が平均より多く書かれています（青は少ない）。
-            {proposed
-              ? "件数が少なく確かでないマスほど、色が薄くまとまります。"
-              : ""}
-          </p>
+      <section className="flavor-card flavor-matrix-card flavor-matrix-eval">
+        <div className="flavor-matrix-eval-head">
+          <div>
+            <h1>味と産地の早見表</h1>
+            <p>
+              縦の列が産地、横の行が味です。赤が濃いほど、その産地の豆に、その味が平均より多く書かれています（青は少ない）。
+              {proposed
+                ? "件数が少なく確かでないマスほど、色が灰色に近づきます。"
+                : ""}
+            </p>
+          </div>
+          <MatrixLegend color={color} />
         </div>
+        <p className="flavor-matrix-readout" aria-live="polite">
+          {cell
+            ? describeCell(matrix, cell[0], cell[1])
+            : "マスにカーソルを合わせると、件数と10杯中何杯かが出ます。"}
+        </p>
         <div className="flavor-matrix-scroll">
           <FlavorMatrix
             matrix={matrix}
@@ -60,14 +62,6 @@ function MatrixOnly({ data, attributes, proposed }) {
             color={color}
             onHover={setCell}
           />
-        </div>
-        <p className="flavor-matrix-readout" aria-live="polite">
-          {cell
-            ? describeCell(matrix, cell[0], cell[1])
-            : "マスにカーソルを合わせると、件数と10杯中何杯かが出ます。"}
-        </p>
-        <div className="flavor-matrix-key">
-          <MatrixLegend color={color} />
         </div>
       </section>
       <FlavorCredits version={data.datasetVersion} />
