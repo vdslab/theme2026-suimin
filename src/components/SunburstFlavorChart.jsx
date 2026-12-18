@@ -133,7 +133,7 @@ export default function SunburstFlavorChart({
           lines: ringLabelLines(dominantText),
           fill: RING_LABEL_COLORS[dominant.kind],
         },
-        title: `${flavorNodeName(n.data.path)}（${KIND_JA[c.kind]}）\n産地で説明できる ${c.origin}% ／ 焙煎で説明できる ${c.roast}%${dominantNote}`,
+        title: `${flavorNodeName(n.data.path)}（${KIND_JA[c.kind]}）\n関連の強さ：産地 ${c.origin}% ／ 焙煎度 ${c.roast}%${dominantNote}`,
       });
     }
     return items;
@@ -412,21 +412,21 @@ export default function SunburstFlavorChart({
         <span>外周の帯：</span>
         <span>
           <i style={{ background: RING_COLORS.origin }} />
-          産地の分
+          産地
         </span>
         <span>
           <i style={{ background: RING_COLORS.roast }} />
-          焙煎の分
+          焙煎度
         </span>
         <span>
           <i style={{ background: RING_COLORS.weak }} />
-          どこでも出会える
+          どちらとも関連が弱い
         </span>
         <span className="flavor-ring-row">
           外周の文字＝一番見つかりやすい産地／焙煎度
         </span>
         <span className="flavor-ring-row flavor-ring-scale">
-          太さ＝決まりやすさ（焙煎＋産地）
+          太さ＝関連の強さ（産地＋焙煎度）
           {RING_SAMPLES.map((t) => (
             <span key={t}>
               <b style={{ height: ringThickness(t) }} />

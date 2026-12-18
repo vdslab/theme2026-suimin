@@ -132,10 +132,10 @@ export function shareByOriginRoast(data, attributes, node) {
 const characters = new Map(characterRows.map((r) => [pathId(r.path), r]));
 export const flavorCharacter = (id) => characters.get(id) ?? null;
 export const KIND_JA = {
-  origin: "産地で決まる味",
-  roast: "焙煎で決まる味",
-  both: "焙煎と産地の両方が効く味",
-  weak: "どの豆でも出会える味",
+  origin: "産地との関連が強い味",
+  roast: "焙煎度との関連が強い味",
+  both: "産地と焙煎度のどちらが強いとも言えない味",
+  weak: "産地とも焙煎度とも関連が弱い味",
 };
 
 const bags = (p) => (Math.round(p * 100) / 10).toFixed(1);
@@ -165,7 +165,7 @@ export function adviceFor(kind, name, origin, roast, label) {
   const want = `${name}の味が書かれたコーヒーを飲みたいなら`;
   if (kind === "weak")
     return {
-      text: `${name}は、どの産地・焙煎度の豆でも同じくらい出会える味です。`,
+      text: `${name}は、産地や焙煎度による差が小さい味です。`,
       pick: null,
     };
   const order = kind === "roast" ? [r, o] : kind === "origin" ? [o, r] : [r, o];
