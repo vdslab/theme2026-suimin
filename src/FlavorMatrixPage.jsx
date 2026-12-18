@@ -29,7 +29,8 @@ export default function FlavorMatrixPage({ variant }) {
 }
 
 function MatrixOnly({ data, attributes, proposed }) {
-  const { matrix, orders, notes } = useFlavorMatrix(data, attributes, "mid");
+  // No group names: they spell out which origins go together.
+  const { matrix, orders } = useFlavorMatrix(data, attributes, "mid");
   const [cell, setCell] = useState(null);
   const color = proposed ? "vsup" : "plain";
   return (
@@ -56,7 +57,6 @@ function MatrixOnly({ data, attributes, proposed }) {
           <FlavorMatrix
             matrix={matrix}
             orders={orders}
-            notes={notes}
             level="mid"
             order={proposed ? "similar" : "wheel"}
             color={color}

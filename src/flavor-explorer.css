@@ -109,7 +109,7 @@
 /* 評価用ページ。倍率（--u）は画面の高さだけで決め、2つの表でマスの大きさをそろえる */
 /* 低い画面では、表を切らずにページごとスクロールする */
 .flavor-explorer.flavor-matrix-page{height:auto;min-height:100dvh;box-sizing:border-box;overflow:visible;padding-inline:max(16px,calc((100% - 1060px) / 2))}
-.flavor-matrix-eval{--u:clamp(.9px,calc((100vh - 275px) / 611),1.3px);margin-top:0}
+.flavor-matrix-eval{--u:clamp(.9px,calc((100vh - 275px) / 570),1.3px);margin-top:0}
 .flavor-matrix-eval-head{min-height:84px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .flavor-matrix-eval-head h1{margin:0 0 6px;font-size:22px}
 .flavor-matrix-eval-head p{margin:0;font-size:13px;line-height:1.7;color:#624833}

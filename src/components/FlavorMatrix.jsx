@@ -187,6 +187,8 @@ export default function FlavorMatrix({
 }) {
   const [hover, setHover] = useState(null);
   const similar = order === "similar";
+  // Group names are optional: the evaluation page leaves them out.
+  const named = similar && notes != null;
   const o = orders[order];
   const { cw, rh, font } =
     SIZES[transpose ? `${level}T` : level] ?? SIZES[level];
@@ -213,12 +215,12 @@ export default function FlavorMatrix({
     const flavors = {
       order: o.rows,
       group: (i) => (similar ? o.rowGroups.get(i) : matrix.rows[i].path[0]),
-      notes: notes.rows,
+      notes: notes?.rows ?? [],
     };
     const origins = {
       order: o.cols,
       group: (j) => (similar ? o.colGroups.get(j) : 0),
-      notes: notes.cols,
+      notes: notes?.cols ?? [],
     };
     return transpose ? { R: origins, C: flavors } : { R: flavors, C: origins };
   }, [matrix, o, notes, similar, transpose]);
@@ -247,8 +249,8 @@ export default function FlavorMatrix({
     ...R.notes.flatMap((g) => g.lines.map((line) => Array.from(line).length)),
   );
   // Without notes, leave room for the last slanted column label.
-  const W = gridR + (similar ? Math.max(noteW, 20 + noteChars * 11.5) : 72);
-  const H = gridB + (similar ? noteH : 6);
+  const W = gridR + (named ? Math.max(noteW, 20 + noteChars * 11.5) : 72);
+  const H = gridB + (named ? noteH : 6);
   // Cells are [flavor, origin] everywhere outside this component.
   const ij = (r, c) => (transpose ? [c, r] : [r, c]);
   const rc = ([i, j]) => (transpose ? [j, i] : [i, j]);
@@ -393,7 +395,7 @@ export default function FlavorMatrix({
           </g>
         );
       })}
-      {similar &&
+      {named &&
         R.notes.map((g) => {
           const ys = g.members.map((r) => rowY[r]);
           const y0 = Math.min(...ys);
@@ -413,7 +415,7 @@ export default function FlavorMatrix({
             </g>
           );
         })}
-      {similar &&
+      {named &&
         C.notes.map((g, q) => {
           const xs = g.members.map((c) => colX[c]);
           const x0 = Math.min(...xs);
