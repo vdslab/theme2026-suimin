@@ -106,15 +106,17 @@
 .flavor-matrix .row.active{font-weight:700}
 .flavor-matrix-readout{font-size:12px;color:#624833;min-height:1.8em;margin:0;padding:8px 12px;background:#f2e8d8;border-radius:8px}
 .flavor-matrix-readout:empty{visibility:hidden}
-/* 評価用ページ。2つの表でマスの大きさをそろえるため、倍率は固定 */
-.flavor-matrix-eval{margin-top:0}
-.flavor-matrix-eval-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+/* 評価用ページ。倍率（--u）は画面の高さだけで決め、2つの表でマスの大きさをそろえる */
+/* 低い画面では、表を切らずにページごとスクロールする */
+.flavor-explorer.flavor-matrix-page{height:auto;min-height:100dvh;box-sizing:border-box;overflow:visible;padding-inline:max(16px,calc((100% - 1060px) / 2))}
+.flavor-matrix-eval{--u:clamp(.9px,calc((100vh - 275px) / 611),1.3px);margin-top:0}
+.flavor-matrix-eval-head{min-height:84px;display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
 .flavor-matrix-eval-head h1{margin:0 0 6px;font-size:22px}
 .flavor-matrix-eval-head p{margin:0;font-size:13px;line-height:1.7;color:#624833}
 .flavor-matrix-eval-head svg{flex-shrink:0}
 .flavor-matrix-eval-head .leg{font-size:10px;fill:#79634f}
 .flavor-matrix-eval .flavor-matrix-readout{font-size:14px}
-.flavor-matrix-eval .flavor-matrix{width:calc(var(--w)*1.2px);height:calc(var(--h)*1.2px);max-width:none}
+.flavor-matrix-eval .flavor-matrix{width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));max-width:none;margin-inline:auto}
 /* 平均に近いマスが背景に溶けないように枠を付ける */
 .flavor-matrix-eval .flavor-matrix rect[rx="3"]{stroke:#dccbb5;stroke-width:.6}
 .flavor-matrix-key{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end}

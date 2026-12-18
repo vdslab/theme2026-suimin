@@ -11,6 +11,8 @@ export const MATRIX_COLORS = {
   lo: "#2166AC",
   neutral: "#DCD8D2",
   surface: "#FFFBF3",
+  // The average in the plain palette: light, but not the card background.
+  average: "#EFECE6",
 };
 
 const hexToRgb = (hex) =>
@@ -30,10 +32,10 @@ export function mix(a, b, t) {
 }
 
 // v is log2 of the ratio to the average, clamped to [-2, 2].
-export function plainColor(v, strength = Math.abs(v) / 2) {
+// Ordinary diverging palette for #matrix-plain: changes evenly from the average.
+export function plainColor(v) {
   const c = MATRIX_COLORS;
-  if (Math.abs(v) < 0.15 && strength === Math.abs(v) / 2) return c.surface;
-  return mix(v > 0 ? c.hi : c.lo, c.surface, 0.1 + strength * 0.8);
+  return mix(v > 0 ? c.hi : c.lo, c.average, (Math.abs(v) / 2) * 0.9);
 }
 
 // Value-Suppressing Uncertainty Palette (Correll, Moritz & Heer, CHI 2018):
@@ -52,7 +54,11 @@ export function vsupValue(v, level) {
 export function vsupColor(v, level) {
   if (level >= 3) return MATRIX_COLORS.neutral;
   const center = vsupValue(v, level);
-  const base = plainColor(center, Math.abs(center) / 2);
+  const base = mix(
+    center > 0 ? MATRIX_COLORS.hi : MATRIX_COLORS.lo,
+    MATRIX_COLORS.surface,
+    0.1 + (Math.abs(center) / 2) * 0.8,
+  );
   return FADE[level] ? mix(MATRIX_COLORS.neutral, base, FADE[level]) : base;
 }
 

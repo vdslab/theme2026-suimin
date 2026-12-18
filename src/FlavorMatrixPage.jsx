@@ -16,7 +16,7 @@ export default function FlavorMatrixPage({ variant }) {
   const { data, attributes, error } = useFlavorData();
   const proposed = variant === "proposed";
   return (
-    <main className="flavor-explorer">
+    <main className="flavor-explorer flavor-matrix-page">
       {error ? (
         <LoadError error={error} />
       ) : !data ? (
@@ -39,7 +39,7 @@ function MatrixOnly({ data, attributes, proposed }) {
           <div>
             <h1>味と産地の早見表</h1>
             <p>
-              縦の列が産地、横の行が味です。赤が濃いほど、その産地の豆に、その味が平均より多く書かれています（青は少ない）。
+              横の行が産地、縦の列が味です。赤が濃いほど、その産地の豆に、その味が平均より多く書かれています（青は少ない）。
               {proposed
                 ? "件数が少なく確かでないマスほど、色が灰色に近づきます。"
                 : ""}
@@ -60,6 +60,7 @@ function MatrixOnly({ data, attributes, proposed }) {
             level="mid"
             order={proposed ? "similar" : "wheel"}
             color={color}
+            transpose
             onHover={setCell}
           />
         </div>
