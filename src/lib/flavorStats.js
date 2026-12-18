@@ -140,6 +140,9 @@ export const KIND_JA = {
 
 const bags = (p) => (Math.round(p * 100) / 10).toFixed(1);
 export const formatBags = bags;
+// The counts are products, not cups drunk; shown wherever cups are explained.
+export const CUP_NOTE =
+  "「10杯中◯杯」は、その味が書かれた商品の割合を、10種類の豆を1杯ずつ飲む場合に置きかえた目安です。";
 
 // The most likely level that is clearly above the overall rate and not faded.
 export function bestLevel(share) {

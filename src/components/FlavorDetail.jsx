@@ -4,6 +4,7 @@ import { pathId } from "../lib/flavorData";
 import { flavorNodeName, flavorPath } from "../lib/flavorJapanese";
 import {
   adviceFor,
+  CUP_NOTE,
   flavorCharacter,
   formatBags,
   KIND_JA,
@@ -394,6 +395,8 @@ export default function FlavorDetail({ data, attributes, node }) {
         />
         <p className="flavor-detail-note">
           全体の平均は10杯中{formatBags(stats.origin.base)}杯。
+          <br />
+          {CUP_NOTE}
         </p>
       </div>
       {primary}

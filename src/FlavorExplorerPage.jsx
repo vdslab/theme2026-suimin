@@ -14,7 +14,7 @@ import FlavorMatrix, {
 import OriginDetail from "./components/OriginDetail";
 import SunburstFlavorChart from "./components/SunburstFlavorChart";
 import { useFlavorData } from "./hooks/useFlavorData";
-import { MIN_ORIGIN_BEANS } from "./lib/flavorStats";
+import { CUP_NOTE, MIN_ORIGIN_BEANS } from "./lib/flavorStats";
 import "./flavor-explorer.css";
 
 export const datasetLabel = (version) => {
@@ -330,6 +330,7 @@ export default function FlavorExplorerPage() {
                     産地の早見表」では、産地ごとにどの味が多いかを一覧できます。
                   </li>
                 </ol>
+                <p>{CUP_NOTE}</p>
               </section>
               <FlavorCredits
                 version={data.datasetVersion}

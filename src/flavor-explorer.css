@@ -152,6 +152,7 @@
 .flavor-about .flavor-footer{margin:0;font-size:11px;line-height:1.7}
 .flavor-howto{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #eadcc9}
 .flavor-howto h2{margin:0 0 6px;font-size:14px}
+.flavor-howto p{margin:8px 0 0;font-size:12px;line-height:1.7}
 .flavor-howto ol{margin:0;padding-left:1.4em;list-style:decimal;font-size:12.5px;line-height:1.8}
 .flavor-tabs button{font:inherit;font-size:13px;padding:6px 16px;border-radius:9999px;border:1.5px solid #6f4e37;background:#f4ede3;color:#6f4e37;cursor:pointer}
 .flavor-tabs button[aria-selected=true]{background:#6f4e37;color:#fff}
