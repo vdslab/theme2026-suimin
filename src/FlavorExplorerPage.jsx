@@ -121,6 +121,13 @@ function MatrixSection({ data, attributes, onSelect }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, slide.measure]);
+  // On phones the origin's detail opens below the table: bring it into view.
+  const sideRef = useRef(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when another origin or cell is chosen
+  useEffect(() => {
+    if (open && window.matchMedia("(max-width: 640px)").matches)
+      sideRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [open, origin, focus]);
   // Order and colors are fixed to the proposed ones here; the plain variants
   // for the evaluation live at #matrix-plain.
   return (
@@ -208,7 +215,7 @@ function MatrixSection({ data, attributes, onSelect }) {
           />
         </div>
         {open && (
-          <div className="flavor-matrix-side">
+          <div className="flavor-matrix-side" ref={sideRef}>
             <OriginDetail
               matrix={matrix}
               origin={origin}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { translateCountry } from "../lib/countryNames";
 import { getFlavorColor } from "../lib/flavorColorUtils";
 import { flavorNodeName } from "../lib/flavorJapanese";
@@ -186,6 +186,19 @@ export default function FlavorMatrix({
   align = "start",
 }) {
   const [hover, setHover] = useState(null);
+  const svgRef = useRef(null);
+  // How far the table is scrolled, in SVG units (used by the phone styles).
+  useEffect(() => {
+    const svg = svgRef.current;
+    const box = svg?.closest(".flavor-matrix-scroll");
+    if (!box) return;
+    const follow = () => {
+      const scale = svg.getScreenCTM()?.a || 1;
+      svg.style.setProperty("--sx", `${box.scrollLeft / scale}px`);
+    };
+    box.addEventListener("scroll", follow, { passive: true });
+    return () => box.removeEventListener("scroll", follow);
+  }, []);
   const similar = order === "similar";
   // Group names are optional: the evaluation page leaves them out.
   const named = similar && notes != null;
@@ -265,6 +278,7 @@ export default function FlavorMatrix({
   const hoverRC = hover && rc(hover);
   return (
     <svg
+      ref={svgRef}
       className="flavor-matrix"
       viewBox={`0 0 ${W} ${H}`}
       width={W}
@@ -342,28 +356,6 @@ export default function FlavorMatrix({
                 fill="#6f4e37"
                 opacity="0.12"
               />
-            )}
-            {node ? (
-              <FlavorLabel
-                node={node}
-                active={active}
-                onSelect={onSelectRow}
-                font={font}
-                swatch={{ x: 2, y: rowY[r] + rh / 2 - 4 }}
-                text={{ x: 16, y: rowY[r] + rh / 2 + font * 0.36 }}
-              />
-            ) : (
-              // biome-ignore lint/a11y/noStaticElementInteractions: the origin label opens the origin detail; cells do the same
-              <text
-                x="4"
-                y={rowY[r] + rh / 2 + font * 0.36}
-                fontSize={font}
-                className={active ? "row active" : "row"}
-                onClick={() => pickOrigin(r)}
-                style={originStyle}
-              >
-                {originName(r)}
-              </text>
             )}
             {C.order.map((c) => {
               const [i, j] = ij(r, c);
@@ -481,6 +473,46 @@ export default function FlavorMatrix({
           />
         </g>
       )}
+      {/* Drawn last: on phones the names stay at the left edge over the cells. */}
+      <g className="row-labels">
+        <rect
+          className="row-labels-bg"
+          x="0"
+          y={top - 4}
+          width={labw}
+          height={gridB - top + 8}
+        />
+        {R.order.map((r) => {
+          const node = transpose ? null : matrix.rows[r];
+          const active = node ? node.id === selectedId : r === selectedOrigin;
+          return (
+            <g key={node?.id ?? r}>
+              {node ? (
+                <FlavorLabel
+                  node={node}
+                  active={active}
+                  onSelect={onSelectRow}
+                  font={font}
+                  swatch={{ x: 2, y: rowY[r] + rh / 2 - 4 }}
+                  text={{ x: 16, y: rowY[r] + rh / 2 + font * 0.36 }}
+                />
+              ) : (
+                // biome-ignore lint/a11y/noStaticElementInteractions: the origin label opens the origin detail; cells do the same
+                <text
+                  x="4"
+                  y={rowY[r] + rh / 2 + font * 0.36}
+                  fontSize={font}
+                  className={active ? "row active" : "row"}
+                  onClick={() => pickOrigin(r)}
+                  style={originStyle}
+                >
+                  {originName(r)}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </g>
     </svg>
   );
 }

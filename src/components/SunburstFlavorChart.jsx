@@ -78,6 +78,7 @@ export default function SunburstFlavorChart({
 }) {
   const [hoveredId, setHoveredId] = useState(null);
   const viewportRef = useRef(null);
+  const scrollRef = useRef(null);
   const clipPrefix = useId();
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
   // Re-measure label widths once the web font has replaced the fallback.
@@ -98,6 +99,12 @@ export default function SunburstFlavorChart({
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  // Start from the middle of the wheel when it is wider than the screen.
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el && viewport.width)
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+  }, [viewport.width]);
   const resolvedAttributes = useMemo(
     () => attributes ?? beanAttributes(data.beans),
     [attributes, data.beans],
@@ -246,167 +253,178 @@ export default function SunburstFlavorChart({
           ))}
         </ol>
       </nav>
-      <div className="flavor-wheel-viewport" ref={viewportRef}>
-        {radius > 0 && (
-          <svg
-            className="flavor-wheel"
-            style={{
-              width: viewport.width,
-              height: viewport.height,
-            }}
-            viewBox={`${-viewport.width / 2} ${-viewport.height / 2} ${viewport.width} ${viewport.height}`}
-            aria-label="味の階層。各セグメントをクリックして選択"
-          >
-            {root
-              .descendants()
-              .filter((n) => n.depth && n.value)
-              .map((n, index) => {
-                const label = sunburstLabel(n, sunburstLabelLines(n.data.path));
-                const clipId = `${clipPrefix}-arc-${index}`;
-                const active = selectedIds.includes(n.data.id);
-                const appearance = getFlavorAppearance(n.data.path, {
-                  hovered: hoveredId === n.data.id,
-                  selected: active,
-                });
-                return (
-                  <g key={n.data.id}>
-                    <defs>
-                      <clipPath id={clipId}>
-                        <path d={shape(n)} />
-                      </clipPath>
-                    </defs>
-                    <path
-                      d={shape(n)}
-                      fill={appearance.fill}
-                      fillOpacity={1}
-                      stroke={appearance.stroke}
-                      strokeWidth={appearance.strokeWidth}
-                      vectorEffect="non-scaling-stroke"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`${flavorPath(n.data.path)}: ${n.data.beanIds.size}件`}
-                      onMouseEnter={() => setHoveredId(n.data.id)}
-                      onMouseLeave={() => setHoveredId(null)}
-                      onFocus={() => setHoveredId(n.data.id)}
-                      onBlur={() => setHoveredId(null)}
-                      aria-pressed={active}
-                      onClick={() => onSelect(n.data.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onSelect(n.data.id);
-                        }
-                      }}
-                    >
-                      <title>
-                        {flavorPath(n.data.path)}
-                        {"\n"}
-                        {n.data.beanIds.size}件 · クリックで選択
-                      </title>
-                    </path>
-                    {label.visible && (
-                      <g clipPath={`url(#${clipId})`}>
-                        <text
-                          pointerEvents="none"
-                          transform={label.transform}
-                          textAnchor="middle"
-                          dominantBaseline="middle"
-                          fill={appearance.label}
-                          fontSize={label.fontSize}
-                        >
-                          {label.lines.map((line, lineIndex) => (
-                            <tspan
-                              key={lineIndex}
-                              x="0"
-                              dy={
-                                lineIndex === 0
-                                  ? -(label.lines.length - 1) *
-                                    label.fontSize *
-                                    0.6
-                                  : label.fontSize * 1.2
-                              }
-                            >
-                              {line}
-                            </tspan>
-                          ))}
-                        </text>
-                      </g>
-                    )}
-                  </g>
-                );
-              })}
-            <g className="flavor-character-ring">
-              {ring.map((r) => (
-                // biome-ignore lint/a11y/noStaticElementInteractions: mirrors the segment it belongs to
-                <path
-                  key={r.key}
-                  d={r.d}
-                  fill={r.fill}
-                  opacity={!hoveredId || hoveredId === r.id ? 1 : 0.45}
-                  onMouseEnter={() => setHoveredId(r.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                  onClick={() => onSelect(r.id)}
-                >
-                  <title>{r.title}</title>
-                </path>
-              ))}
-            </g>
-            {ringLabels.length > 0 && (
-              <g className="flavor-character-ring-labels">
-                {ringLabels.map((l) => (
-                  // biome-ignore lint/a11y/noStaticElementInteractions: mirrors the segment it belongs to
-                  <text
-                    key={l.id}
-                    transform={l.transform}
-                    textAnchor={l.textAnchor}
-                    dominantBaseline="middle"
-                    fill={l.fill}
-                    fontSize={ringLabelFontSize}
-                    fontWeight={
-                      selectedIds.includes(l.id) || hoveredId === l.id
-                        ? 700
-                        : 500
-                    }
-                    opacity={!hoveredId || hoveredId === l.id ? 1 : 0.45}
-                    onMouseEnter={() => setHoveredId(l.id)}
-                    onMouseLeave={() => setHoveredId(null)}
-                    onClick={() => onSelect(l.id)}
-                  >
-                    {l.lines.map((line, i) => (
-                      <tspan
-                        key={line}
-                        x="0"
-                        dy={
-                          i === 0 ? `${-0.6 * (l.lines.length - 1)}em` : "1.2em"
-                        }
+      {/* On phones the wheel is wider than the screen and swiped sideways. */}
+      <p className="flavor-swipe-hint">
+        横にスワイプすると、全体を見られます。
+      </p>
+      <div className="flavor-wheel-scroll" ref={scrollRef}>
+        <div className="flavor-wheel-viewport" ref={viewportRef}>
+          {radius > 0 && (
+            <svg
+              className="flavor-wheel"
+              style={{
+                width: viewport.width,
+                height: viewport.height,
+              }}
+              viewBox={`${-viewport.width / 2} ${-viewport.height / 2} ${viewport.width} ${viewport.height}`}
+              aria-label="味の階層。各セグメントをクリックして選択"
+            >
+              {root
+                .descendants()
+                .filter((n) => n.depth && n.value)
+                .map((n, index) => {
+                  const label = sunburstLabel(
+                    n,
+                    sunburstLabelLines(n.data.path),
+                  );
+                  const clipId = `${clipPrefix}-arc-${index}`;
+                  const active = selectedIds.includes(n.data.id);
+                  const appearance = getFlavorAppearance(n.data.path, {
+                    hovered: hoveredId === n.data.id,
+                    selected: active,
+                  });
+                  return (
+                    <g key={n.data.id}>
+                      <defs>
+                        <clipPath id={clipId}>
+                          <path d={shape(n)} />
+                        </clipPath>
+                      </defs>
+                      <path
+                        d={shape(n)}
+                        fill={appearance.fill}
+                        fillOpacity={1}
+                        stroke={appearance.stroke}
+                        strokeWidth={appearance.strokeWidth}
+                        vectorEffect="non-scaling-stroke"
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${flavorPath(n.data.path)}: ${n.data.beanIds.size}件`}
+                        onMouseEnter={() => setHoveredId(n.data.id)}
+                        onMouseLeave={() => setHoveredId(null)}
+                        onFocus={() => setHoveredId(n.data.id)}
+                        onBlur={() => setHoveredId(null)}
+                        aria-pressed={active}
+                        onClick={() => onSelect(n.data.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onSelect(n.data.id);
+                          }
+                        }}
                       >
-                        {line}
-                      </tspan>
-                    ))}
-                    <title>{l.title}</title>
-                  </text>
+                        <title>
+                          {flavorPath(n.data.path)}
+                          {"\n"}
+                          {n.data.beanIds.size}件 · クリックで選択
+                        </title>
+                      </path>
+                      {label.visible && (
+                        <g clipPath={`url(#${clipId})`}>
+                          <text
+                            pointerEvents="none"
+                            transform={label.transform}
+                            textAnchor="middle"
+                            dominantBaseline="middle"
+                            fill={appearance.label}
+                            fontSize={label.fontSize}
+                          >
+                            {label.lines.map((line, lineIndex) => (
+                              <tspan
+                                key={lineIndex}
+                                x="0"
+                                dy={
+                                  lineIndex === 0
+                                    ? -(label.lines.length - 1) *
+                                      label.fontSize *
+                                      0.6
+                                    : label.fontSize * 1.2
+                                }
+                              >
+                                {line}
+                              </tspan>
+                            ))}
+                          </text>
+                        </g>
+                      )}
+                    </g>
+                  );
+                })}
+              <g className="flavor-character-ring">
+                {ring.map((r) => (
+                  // biome-ignore lint/a11y/noStaticElementInteractions: mirrors the segment it belongs to
+                  <path
+                    key={r.key}
+                    d={r.d}
+                    fill={r.fill}
+                    opacity={!hoveredId || hoveredId === r.id ? 1 : 0.45}
+                    onMouseEnter={() => setHoveredId(r.id)}
+                    onMouseLeave={() => setHoveredId(null)}
+                    onClick={() => onSelect(r.id)}
+                  >
+                    <title>{r.title}</title>
+                  </path>
                 ))}
               </g>
-            )}
-            <circle r={root.y1 - 3} fill={flavorColorTheme.center} />
-            <text
-              textAnchor="middle"
-              y="-5"
-              fill={flavorColorTheme.darkText}
-              fontSize={Math.min(13, root.y1 / 5)}
-            >
-              味の全体像
-            </text>
-            <text
-              textAnchor="middle"
-              y="14"
-              fill={flavorColorTheme.mutedText}
-              fontSize={Math.min(10, root.y1 / 6)}
-            >
-              {data.beans.length.toLocaleString()}件の豆
-            </text>
-          </svg>
-        )}
+              {ringLabels.length > 0 && (
+                <g className="flavor-character-ring-labels">
+                  {ringLabels.map((l) => (
+                    // biome-ignore lint/a11y/noStaticElementInteractions: mirrors the segment it belongs to
+                    <text
+                      key={l.id}
+                      transform={l.transform}
+                      textAnchor={l.textAnchor}
+                      dominantBaseline="middle"
+                      fill={l.fill}
+                      fontSize={ringLabelFontSize}
+                      fontWeight={
+                        selectedIds.includes(l.id) || hoveredId === l.id
+                          ? 700
+                          : 500
+                      }
+                      opacity={!hoveredId || hoveredId === l.id ? 1 : 0.45}
+                      onMouseEnter={() => setHoveredId(l.id)}
+                      onMouseLeave={() => setHoveredId(null)}
+                      onClick={() => onSelect(l.id)}
+                    >
+                      {l.lines.map((line, i) => (
+                        <tspan
+                          key={line}
+                          x="0"
+                          dy={
+                            i === 0
+                              ? `${-0.6 * (l.lines.length - 1)}em`
+                              : "1.2em"
+                          }
+                        >
+                          {line}
+                        </tspan>
+                      ))}
+                      <title>{l.title}</title>
+                    </text>
+                  ))}
+                </g>
+              )}
+              <circle r={root.y1 - 3} fill={flavorColorTheme.center} />
+              <text
+                textAnchor="middle"
+                y="-5"
+                fill={flavorColorTheme.darkText}
+                fontSize={Math.min(13, root.y1 / 5)}
+              >
+                味の全体像
+              </text>
+              <text
+                textAnchor="middle"
+                y="14"
+                fill={flavorColorTheme.mutedText}
+                fontSize={Math.min(10, root.y1 / 6)}
+              >
+                {data.beans.length.toLocaleString()}件の豆
+              </text>
+            </svg>
+          )}
+        </div>
       </div>
       <div className="flavor-ring-key" aria-hidden="true">
         <span>外周の帯：</span>

@@ -213,3 +213,54 @@
 .flavor-ring-scale b{display:inline-block;width:14px;background:#4f8a7a;border-radius:1px}
 
 .flavor-visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* スマホ用の要素。ほかの幅では何もないのと同じ */
+.flavor-wheel-scroll{display:contents}
+.flavor-swipe-hint,.row-labels-bg{display:none}
+
+/* --- スマホ（幅640px以下）だけの調整 --- */
+@media(max-width:640px){
+  .flavor-topbar{position:relative}
+  .flavor-topbar-start{flex:1;gap:10px}
+  .flavor-brand{height:34px}
+  .flavor-tabs{width:100%}
+  .flavor-tabs button{flex:1 1 auto;min-height:40px;padding:6px 10px}
+  .flavor-about-btn{position:absolute;top:-3px;right:0;width:40px;height:40px}
+  .flavor-about{top:62px;right:12px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 80px);overflow-y:auto}
+  .flavor-card,.flavor-sunburst-card,.flavor-detail-card{padding:16px 12px}
+  .flavor-note,.flavor-detail-note,.flavor-about .flavor-footer{font-size:11px}
+
+  /* 丸い図は文字が読める大きさにして、横にスワイプして見る */
+  .flavor-swipe-hint{display:block;margin:0;font-size:11px;color:#79634f}
+  .flavor-wheel-scroll{display:block;overflow-x:auto;overflow-y:hidden;margin-inline:-12px;-webkit-overflow-scrolling:touch}
+  .flavor-wheel-viewport{width:680px;height:680px;overflow:hidden}
+  .flavor-breadcrumb{font-size:13px}
+  .flavor-breadcrumb button{padding:8px 4px}
+
+  .flavor-detail-close{width:40px;height:40px}
+  .flavor-detail-more summary{padding:10px 0}
+  .flavor-bag-chart{overflow:visible}
+  .flavor-bag-chart .label,.flavor-bag-chart .value,.flavor-bag-chart .tick{font-size:11.5px}
+  .flavor-origin-chart .value,.flavor-origin-chart .tick{font-size:11px}
+  .flavor-origin-focus button{padding:10px 0}
+
+  /* 早見表：見出し・凡例・切り替えを縦に並べ、表は横にスワイプする。産地名は左に残す */
+  .flavor-network-heading{flex-direction:column}
+  .flavor-network-heading>div{width:100%;min-width:0}
+  .flavor-network-heading .flavor-matrix-readout{width:auto;height:auto;min-height:48px;white-space:normal}
+  .flavor-matrix-tools{flex-direction:column;gap:12px}
+  .flavor-matrix-tools .flavor-matrix-key{flex-wrap:wrap;width:100%;gap:4px}
+  .flavor-matrix-tools .flavor-matrix-key svg{width:100%;max-width:350px}
+  .flavor-matrix-tools .flavor-detail-more .flavor-note{position:static;width:auto;box-shadow:none}
+  .flavor-segmented{align-self:stretch}
+  .flavor-segmented button{flex:1;min-height:38px}
+  .flavor-matrix .row-labels{transform:translateX(var(--sx,0px))}
+  .flavor-matrix .row-labels-bg{display:block;fill:#fffbf3}
+  .flavor-matrix-side{scroll-margin-top:12px}
+
+  /* 評価用ページ */
+  .flavor-explorer.flavor-matrix-page{padding-inline:12px}
+  .flavor-matrix-eval{--u:1px}
+  .flavor-matrix-eval-head{flex-direction:column;gap:10px}
+  .flavor-matrix-eval .flavor-matrix-readout{font-size:13px;min-height:60px;box-sizing:border-box}
+}
