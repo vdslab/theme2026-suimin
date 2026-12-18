@@ -280,8 +280,13 @@ export default function FlavorExplorerPage() {
               get the full height. */}
           <div className="flavor-topbar">
             <div className="flavor-topbar-start">
-              {/* Wordmark only for now; the logo mark is still being decided. */}
-              <span className="flavor-brand">pickcup</span>
+              <img
+                className="flavor-brand"
+                src="/images/logo/logo.svg"
+                width="466"
+                height="120"
+                alt="pickcup"
+              />
               <div className="flavor-tabs" role="tablist" aria-label="表示">
                 {[
                   ["wheel", "味を選ぶ"],
@@ -303,12 +308,29 @@ export default function FlavorExplorerPage() {
               type="button"
               className="flavor-about-btn"
               popoverTarget="flavor-about"
-              aria-label="データと注意書き"
-              title="データと注意書き"
+              aria-label="使い方とデータ"
+              title="使い方とデータ"
             >
               ?
             </button>
             <div id="flavor-about" className="flavor-about" popover="auto">
+              {/* Shown only on request: the study measures whether the page is
+                  understood without being told. */}
+              <section className="flavor-howto">
+                <h2>使い方</h2>
+                <ol>
+                  <li>
+                    円から気になる味を押すと、その味に出会いやすい産地・焙煎度が出ます。
+                  </li>
+                  <li>
+                    外周の帯の色で、産地（緑）と焙煎（茶）のどちらで決まる味かが分かります。
+                  </li>
+                  <li>
+                    「味 ×
+                    産地の早見表」では、産地ごとにどの味が多いかを一覧できます。
+                  </li>
+                </ol>
+              </section>
               <FlavorCredits
                 version={data.datasetVersion}
                 products={data.totalProducts}

@@ -130,13 +130,16 @@
 @media(prefers-reduced-motion:reduce){.flavor-origin-detail{animation:none}}
 .flavor-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-shrink:0}
 .flavor-topbar-start{display:flex;align-items:center;gap:20px;flex-wrap:wrap;min-width:0}
-.flavor-brand{font-size:24px;line-height:1;letter-spacing:.02em;color:#493426}
+.flavor-brand{display:block;width:auto;height:40px;flex-shrink:0}
 .flavor-tabs{display:flex;gap:6px}
 .flavor-about-btn{width:30px;height:30px;border-radius:50%;border:1.5px solid #6f4e37;background:#f4ede3;color:#6f4e37;font:inherit;font-size:15px;line-height:1;cursor:pointer;anchor-name:--flavor-about}
 .flavor-about-btn:hover{background:#eadfce}
 /* 「?」の下に右寄せで開く。外を押すか Esc で閉じる（popover） */
 .flavor-about{position:fixed;inset:auto;top:54px;right:clamp(16px,2vw,36px);margin:0;max-width:min(560px,calc(100vw - 32px));padding:14px 18px;border:1px solid #dccbb5;border-radius:12px;background:#fffbf3;color:#493426;box-shadow:0 8px 24px rgba(73,52,38,.18)}
 .flavor-about .flavor-footer{margin:0;font-size:11px;line-height:1.7}
+.flavor-howto{margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #eadcc9}
+.flavor-howto h2{margin:0 0 6px;font-size:14px}
+.flavor-howto ol{margin:0;padding-left:1.4em;list-style:decimal;font-size:12.5px;line-height:1.8}
 .flavor-tabs button{font:inherit;font-size:13px;padding:6px 16px;border-radius:9999px;border:1.5px solid #6f4e37;background:#f4ede3;color:#6f4e37;cursor:pointer}
 .flavor-tabs button[aria-selected=true]{background:#6f4e37;color:#fff}
 .flavor-tabs button:not([aria-selected=true]):hover{background:#eadfce}
