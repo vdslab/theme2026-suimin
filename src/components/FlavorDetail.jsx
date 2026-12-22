@@ -208,7 +208,10 @@ function OriginRoastChart({ cross }) {
   const rowH = 26;
   const top = 6;
   const H = top + grouped.length * rowH + 22;
-  const x0 = 92;
+  const labelWidth = labelColumn(
+    grouped.map((level) => ({ label: translateCountry(level) })),
+  );
+  const x0 = labelWidth;
   const x1 = W - 12;
   const x = (bags) => x0 + (bags / max) * (x1 - x0);
   const ticks =
@@ -246,7 +249,12 @@ function OriginRoastChart({ cross }) {
         const cy = top + i * rowH + rowH / 2;
         return (
           <g key={origin}>
-            <text x={84} y={cy + 4} textAnchor="end" className="label">
+            <text
+              x={labelWidth - 8}
+              y={cy + 4}
+              textAnchor="end"
+              className="label"
+            >
               {translateCountry(origin)}
             </text>
             {rows

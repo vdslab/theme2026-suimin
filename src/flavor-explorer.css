@@ -135,7 +135,7 @@
 .flavor-origin-focus{padding:10px 12px;border:1px solid #d4bea2;border-radius:10px;display:flex;flex-direction:column;gap:6px}
 .flavor-origin-focus p{margin:0;font-size:12px;line-height:1.7}
 .flavor-origin-focus button{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:12px;color:#79502f;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.flavor-origin-chart{width:100%;height:auto;display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
+.flavor-origin-chart{width:100%;max-width:520px;height:auto;display:block;font-family:"Yusei Magic","Noto Sans JP",sans-serif}
 .flavor-origin-chart .label{font-size:11.5px;fill:#493426}
 .flavor-origin-chart .is-focus .label{font-weight:700}
 .flavor-origin-chart .value,.flavor-origin-chart .tick{font-size:10px;fill:#79634f}
@@ -162,6 +162,10 @@
   .flavor-main>.flavor-sunburst-card,.flavor-main.is-open>.flavor-sunburst-card{width:100%}
   .flavor-main>.flavor-detail-card{position:static;width:auto;margin-top:18px;transform:none}
   .flavor-main:not(.is-open)>.flavor-detail-card{display:none}
+  /* 早見表の見出しは、説明文を上、凡例と切り替えをその下に。横に並べると説明文の幅が潰れる */
+  .flavor-matrix-card .flavor-network-heading{flex-direction:column}
+  .flavor-matrix-card .flavor-network-heading>div{width:100%;min-width:0}
+  .flavor-matrix-tools{flex-wrap:wrap;align-items:center;gap:12px 20px}
 }
 @media(prefers-reduced-motion:reduce){
   .flavor-main .flavor-wheel-viewport,.flavor-main>.flavor-sunburst-card,.flavor-main>.flavor-detail-card,.flavor-main.is-open>.flavor-detail-card{transition:none}
@@ -193,6 +197,10 @@
   .flavor-matrix-side{flex:0 1 380px;min-width:260px;overflow-y:auto}
   /* 表の幅は上限で止まるので、要素ごと真ん中に寄せる（中身の寄せだけでは左に残る） */
   .flavor-matrix-scroll.is-centered .flavor-matrix{margin-inline:auto}
+  /* 産地を開いたら、表の欄は表の幅だけにして右の欄を横に付ける（欄が広いままだと間が大きく空く） */
+  .flavor-matrix-card.has-origin .flavor-matrix-body{justify-content:center}
+  .flavor-matrix-body>.flavor-matrix-scroll:not(.is-centered){flex:0 1 auto}
+  .flavor-matrix-scroll:not(.is-centered) .flavor-matrix{width:auto;aspect-ratio:var(--w)/var(--h);max-width:min(100%,calc(var(--w) * 1.4px))}
 }
 /* 右の欄は産地を選んだときだけ。凡例は見出しの右、マスの件数は説明文の下 */
 .flavor-matrix-tools{display:flex;align-items:flex-start;gap:20px;flex-shrink:0}
