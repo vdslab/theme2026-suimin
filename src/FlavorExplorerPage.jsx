@@ -12,7 +12,9 @@ import FlavorMatrix, {
   useFlavorMatrix,
 } from "./components/FlavorMatrix";
 import OriginDetail from "./components/OriginDetail";
-import SunburstFlavorChart from "./components/SunburstFlavorChart";
+import SunburstFlavorChart, {
+  RING_LABEL_COLORS,
+} from "./components/SunburstFlavorChart";
 import { useFlavorData } from "./hooks/useFlavorData";
 import { CUP_NOTE, MIN_ORIGIN_BEANS } from "./lib/flavorStats";
 import "./flavor-explorer.css";
@@ -140,9 +142,7 @@ function MatrixSection({ data, attributes, onSelect }) {
         // closes the origin.
         if (
           open &&
-          !e.target.closest(
-            "rect, text, button, a, details, .flavor-matrix-side",
-          )
+          !e.target.closest("rect, text, button, a, .flavor-matrix-side")
         )
           closeOrigin();
       }}
@@ -151,9 +151,7 @@ function MatrixSection({ data, attributes, onSelect }) {
         <div>
           {/* The tab above already names the table. */}
           <h2>味 × 産地の早見表</h2>
-          <p>
-            赤いほどその産地で多く書かれた味になります。産地を押すと傾向、味を押すと詳細が出ます。
-          </p>
+          <p>産地を押すと傾向、味を押すと詳細が出ます。</p>
           {/* Empty until a cell is hovered: no hint sentence. */}
           <p className="flavor-matrix-readout" aria-live="polite">
             {cell && describeCellShort(matrix, cell[0], cell[1])}
@@ -163,16 +161,14 @@ function MatrixSection({ data, attributes, onSelect }) {
         <div className="flavor-matrix-tools">
           <div className="flavor-matrix-key">
             <MatrixLegend color="vsup" />
-            <details className="flavor-detail-more">
-              <summary>この表の読み方</summary>
-              <p className="flavor-note">
-                件数が少なく確かでないマスは、薄い色や灰色にまとめています（割合の95%区間の幅で4段階、VSUP）。行と列は、出方の似ているものが隣に来るように並べています（階層クラスタリング＋最適葉順序）。すき間はまとまりの区切りで、右と下にそのまとまりの特徴を書いています。焙煎度は豆の一部でしか分からないため、列には入れていません。
-              </p>
-            </details>
           </div>
           {/* Both choices stay visible, so the current one is never in doubt. */}
-          <fieldset className="flavor-segmented">
-            <legend className="flavor-visually-hidden">味の細かさ</legend>
+          {/* A div, not a fieldset: Chrome adds height below a fieldset's content. */}
+          <div
+            className="flavor-segmented"
+            role="group"
+            aria-label="味の細かさ"
+          >
             {[
               ["mid", "まとめて"],
               ["leaf", "細かく"],
@@ -189,7 +185,7 @@ function MatrixSection({ data, attributes, onSelect }) {
                 {label}
               </button>
             ))}
-          </fieldset>
+          </div>
         </div>
       </div>
       <div className="flavor-matrix-body">
@@ -315,8 +311,8 @@ export default function FlavorExplorerPage() {
               type="button"
               className="flavor-about-btn"
               popoverTarget="flavor-about"
-              aria-label="使い方とデータ"
-              title="使い方とデータ"
+              aria-label="見方とデータ"
+              title="見方とデータ"
             >
               ?
             </button>
@@ -324,17 +320,17 @@ export default function FlavorExplorerPage() {
               {/* Shown only on request: the study measures whether the page is
                   understood without being told. */}
               <section className="flavor-howto">
-                <h2>使い方</h2>
+                <h2>このページの見方</h2>
                 <ol>
                   <li>
-                    円から気になる味を押すと、その味に出会いやすい産地・焙煎度が出ます。
+                    円の中から気になる味を選ぶと、その味に出会いやすい産地や焙煎度が表示されます。
                   </li>
                   <li>
-                    外周の帯の色で、産地（緑）と焙煎度（茶）のどちらとの関連が強い味かが分かります。
+                    外周の帯の色は、産地（緑）と焙煎度（茶）のどちらと関連が強いかを示しています。
                   </li>
                   <li>
                     「味 ×
-                    産地の早見表」では、産地ごとにどの味が多いかを一覧できます。
+                    産地の早見表」では、産地ごとに多く見られる味を確認できます。
                   </li>
                 </ol>
                 <p>{CUP_NOTE}</p>
@@ -364,8 +360,18 @@ export default function FlavorExplorerPage() {
                 <div>
                   <h2>味を選ぶ</h2>
                   <p>
-                    内側から大分類 → 中分類 →
-                    細かい味。外周の帯は、その味と産地（緑）・焙煎度（茶）の関連の強さを表します。
+                    円の内側から外側に向かって、味が細かく分類されています。
+                  </p>
+                  <p>
+                    外周の帯の色は、それぞれの味と
+                    <span style={{ color: RING_LABEL_COLORS.origin }}>
+                      産地（緑）
+                    </span>
+                    ・
+                    <span style={{ color: RING_LABEL_COLORS.roast }}>
+                      焙煎度（茶）
+                    </span>
+                    との関連の強さを表しています。
                   </p>
                 </div>
               </div>

@@ -193,10 +193,7 @@ export default function OriginDetail({
           );
         })}
       </svg>
-      <p className="flavor-detail-note">
-        棒は、{name}
-        の豆にその味が書かれている割合が、全体の平均の何倍か（右が多い、左が少ない）。細い線は95%区間、薄い色や灰色は件数が少なく確かでない味です。
-      </p>
+      <p className="flavor-detail-note">細い線は95%区間です。</p>
     </div>
   );
 }

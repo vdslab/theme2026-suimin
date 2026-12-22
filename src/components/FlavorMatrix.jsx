@@ -473,15 +473,11 @@ export default function FlavorMatrix({
           />
         </g>
       )}
-      {/* Drawn last: on phones the names stay at the left edge over the cells. */}
+      {/* Drawn last: on phones the names stay at the left edge over the cells.
+          The backing runs the full height, so names and notes of columns that
+          slid under it are hidden too. */}
       <g className="row-labels">
-        <rect
-          className="row-labels-bg"
-          x="0"
-          y={top - 4}
-          width={labw}
-          height={gridB - top + 8}
-        />
+        <rect className="row-labels-bg" x="0" y="0" width={labw} height={H} />
         {R.order.map((r) => {
           const node = transpose ? null : matrix.rows[r];
           const active = node ? node.id === selectedId : r === selectedOrigin;

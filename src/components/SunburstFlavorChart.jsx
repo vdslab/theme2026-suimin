@@ -1,6 +1,14 @@
 import { partition } from "d3-hierarchy";
 import { arc } from "d3-shape";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { usePinchZoom } from "../hooks/usePinchZoom.js";
 import { translateCountry } from "../lib/countryNames.js";
 import {
   flavorColorTheme,
@@ -36,6 +44,8 @@ const RING_MIN = 1.5;
 const RING_LABEL_GAP = 5;
 const RING_LABEL_MIN_RADIUS = 160;
 const RING_LABEL_EDGE = 4;
+// The wheel's size on phones at zoom 1 (as in the stylesheet), in px.
+const PHONE_WHEEL = 680;
 // Thickness in px (the SVG is drawn 1 unit = 1 px), shared with the legend.
 const ringThickness = (total) =>
   RING_MIN +
@@ -46,7 +56,7 @@ export const RING_COLORS = {
   roast: "#9a5a32",
   weak: "#c9bba8",
 };
-const RING_LABEL_COLORS = {
+export const RING_LABEL_COLORS = {
   origin: "#2f5b50",
   roast: "#6f3a1f",
 };
@@ -94,16 +104,31 @@ export default function SunburstFlavorChart({
     const element = viewportRef.current;
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
-      setViewport({ width, height });
+      setViewport((v) =>
+        v.width === width && v.height === height ? v : { width, height },
+      );
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  // Start from the middle of the wheel when it is wider than the screen.
+  // On phones two fingers zoom the wheel. The new size is set before the frame
+  // is painted, so the wheel is redrawn at once rather than a frame later.
+  const zoom = usePinchZoom(scrollRef, viewportRef, PHONE_WHEEL);
+  useLayoutEffect(() => {
+    if (!window.matchMedia("(max-width: 640px)").matches) return;
+    const size = PHONE_WHEEL * zoom;
+    setViewport((v) =>
+      v.width === size && v.height === size ? v : { width: size, height: size },
+    );
+  }, [zoom]);
+  // Start from the middle of the wheel when it is larger than the screen.
+  const centered = useRef(false);
   useEffect(() => {
     const el = scrollRef.current;
-    if (el && viewport.width)
-      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    if (!el || !viewport.width || centered.current) return;
+    centered.current = true;
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2;
   }, [viewport.width]);
   const resolvedAttributes = useMemo(
     () => attributes ?? beanAttributes(data.beans),
@@ -253,11 +278,11 @@ export default function SunburstFlavorChart({
           ))}
         </ol>
       </nav>
-      {/* On phones the wheel is wider than the screen and swiped sideways. */}
-      <p className="flavor-swipe-hint">
-        横にスワイプすると、全体を見られます。
-      </p>
-      <div className="flavor-wheel-scroll" ref={scrollRef}>
+      <div
+        className="flavor-wheel-scroll"
+        ref={scrollRef}
+        style={{ "--wheel-zoom": zoom }}
+      >
         <div className="flavor-wheel-viewport" ref={viewportRef}>
           {radius > 0 && (
             <svg
@@ -377,11 +402,6 @@ export default function SunburstFlavorChart({
                       dominantBaseline="middle"
                       fill={l.fill}
                       fontSize={ringLabelFontSize}
-                      fontWeight={
-                        selectedIds.includes(l.id) || hoveredId === l.id
-                          ? 700
-                          : 500
-                      }
                       opacity={!hoveredId || hoveredId === l.id ? 1 : 0.45}
                       onMouseEnter={() => setHoveredId(l.id)}
                       onMouseLeave={() => setHoveredId(null)}
