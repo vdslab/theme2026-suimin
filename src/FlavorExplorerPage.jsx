@@ -92,14 +92,29 @@ function useTableSlide(open) {
   return { ref, measure };
 }
 
-function MatrixSection({ data, attributes, onSelect }) {
+function MatrixSection({
+  data,
+  attributes,
+  onSelect,
+  initialOrigin = null,
+  initialFlavorId = null,
+}) {
   const [level, setLevel] = useState("mid");
   const { matrix, orders, notes } = useFlavorMatrix(data, attributes, level);
   const [cell, setCell] = useState(null);
   // The chosen origin (column index) and, when a cell was pressed, its flavor
   // row. Origins stay the same across levels; flavor rows do not.
-  const [origin, setOrigin] = useState(null);
-  const [focus, setFocus] = useState(null);
+  const [origin, setOrigin] = useState(() => {
+    if (!initialOrigin) return null;
+    const idx = matrix.origins.indexOf(initialOrigin);
+    return idx >= 0 ? idx : null;
+  });
+  const [focus, setFocus] = useState(() => {
+    if (!initialOrigin || !initialFlavorId) return null;
+    if (matrix.origins.indexOf(initialOrigin) < 0) return null;
+    const idx = matrix.rows.findIndex((r) => r.id === initialFlavorId);
+    return idx >= 0 ? idx : null;
+  });
   const open = origin != null;
   const slide = useTableSlide(open);
   const choose = (j, i = null) => {
@@ -233,6 +248,8 @@ export default function FlavorExplorerPage() {
   const [selectedId, setSelectedId] = useState(null);
   // The page never scrolls on wide screens: the wheel and the table take turns.
   const [view, setView] = useState("wheel");
+  // When jumping from a flavor's origin chart to the matrix, open that origin.
+  const [matrixTarget, setMatrixTarget] = useState(null);
   const node = data && selectedId ? data.nodes.get(selectedId) : null;
   // Keep showing the last flavor while the panel slides out.
   const lastNode = useRef(null);
@@ -268,6 +285,12 @@ export default function FlavorExplorerPage() {
     setView("wheel");
     window.scrollTo({ top: 0 });
   };
+  // From a flavor's origin chart: open the table with that origin's detail.
+  const selectOriginAndShow = (originName) => {
+    setMatrixTarget({ origin: originName, flavorId: selectedId });
+    setView("matrix");
+    window.scrollTo({ top: 0 });
+  };
   return (
     <main className="flavor-explorer">
       {/* No page header: the page starts at 「味を選ぶ」. The title stays for
@@ -300,7 +323,11 @@ export default function FlavorExplorerPage() {
                     type="button"
                     role="tab"
                     aria-selected={view === key}
-                    onClick={() => setView(key)}
+                    onClick={() => {
+                      if (key === "matrix" && view !== "matrix")
+                        setMatrixTarget(null);
+                      setView(key);
+                    }}
                   >
                     {label}
                   </button>
@@ -405,6 +432,7 @@ export default function FlavorExplorerPage() {
                   data={data}
                   attributes={attributes}
                   node={lastNode.current}
+                  onSelectOrigin={selectOriginAndShow}
                 />
               )}
             </section>
@@ -414,6 +442,8 @@ export default function FlavorExplorerPage() {
               data={data}
               attributes={attributes}
               onSelect={selectAndShow}
+              initialOrigin={matrixTarget?.origin ?? null}
+              initialFlavorId={matrixTarget?.flavorId ?? null}
             />
           )}
         </>

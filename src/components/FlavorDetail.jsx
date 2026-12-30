@@ -94,7 +94,7 @@ const niceMax = (v) => [1, 2, 3, 5, 10].find((m) => m >= v) ?? 10;
 const labelColumn = (rows) =>
   Math.max(70, ...rows.map((r) => Array.from(r.label ?? "").length * 11 + 14));
 
-function BagChart({ rows, base }) {
+function BagChart({ rows, base, onSelectRow }) {
   const labelWidth = labelColumn(rows);
   const max = niceMax(Math.max(base, ...rows.map((r) => r.hi)) * 10);
   const W = 420;
@@ -144,11 +144,45 @@ function BagChart({ rows, base }) {
             : r.signal === "lo"
               ? "#3F7A80"
               : "#a39280");
+        const clickable = Boolean(onSelectRow);
+        const select = clickable ? () => onSelectRow(r.level) : undefined;
         return (
-          <g key={r.key ?? r.level} opacity={r.uncertain ? 0.35 : 1}>
+          // biome-ignore lint/a11y/noStaticElementInteractions: origin rows open that origin in the matrix and support Enter/Space
+          <g
+            key={r.key ?? r.level}
+            opacity={r.uncertain ? 0.35 : 1}
+            className={clickable ? "is-clickable" : undefined}
+            role={clickable ? "button" : undefined}
+            tabIndex={clickable ? 0 : undefined}
+            aria-label={
+              clickable ? `${r.label}の味の傾向を早見表で見る` : undefined
+            }
+            onClick={select}
+            onKeyDown={
+              clickable
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectRow(r.level);
+                    }
+                  }
+                : undefined
+            }
+          >
             <title>
-              {`${r.label}：${r.t.toLocaleString()}件中${r.k}件（10杯中${formatBags(r.p)}杯、95%の範囲 ${formatBags(r.lo)}〜${formatBags(r.hi)}杯）${r.uncertain ? "。件数が少なく確かでない" : ""}`}
+              {`${r.label}：${r.t.toLocaleString()}件中${r.k}件（10杯中${formatBags(r.p)}杯、95%の範囲 ${formatBags(r.lo)}〜${formatBags(r.hi)}杯）${r.uncertain ? "。件数が少なく確かでない" : ""}${clickable ? "。クリックで早見表の産地傾向へ" : ""}`}
             </title>
+            {clickable && (
+              <rect
+                x="0"
+                y={cy - rowH / 2}
+                width={W}
+                height={rowH}
+                rx="4"
+                fill="transparent"
+                className="row-hit"
+              />
+            )}
             {!r.inline && (
               <text
                 x={labelWidth - 8}
@@ -187,7 +221,7 @@ function BagChart({ rows, base }) {
   );
 }
 
-function OriginRoastChart({ cross }) {
+function OriginRoastChart({ cross, onSelectOrigin }) {
   // One row per origin, three dots (light / medium / dark) on the same scale.
   const rows = cross.rows.flatMap((row) =>
     row.cells.map((c, q) => ({
@@ -247,15 +281,48 @@ function OriginRoastChart({ cross }) {
       />
       {grouped.map((origin, i) => {
         const cy = top + i * rowH + rowH / 2;
+        const label = translateCountry(origin);
+        const clickable = Boolean(onSelectOrigin);
         return (
-          <g key={origin}>
+          // biome-ignore lint/a11y/noStaticElementInteractions: origin rows open that origin in the matrix and support Enter/Space
+          <g
+            key={origin}
+            className={clickable ? "is-clickable" : undefined}
+            role={clickable ? "button" : undefined}
+            tabIndex={clickable ? 0 : undefined}
+            aria-label={
+              clickable ? `${label}の味の傾向を早見表で見る` : undefined
+            }
+            onClick={clickable ? () => onSelectOrigin(origin) : undefined}
+            onKeyDown={
+              clickable
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectOrigin(origin);
+                    }
+                  }
+                : undefined
+            }
+          >
+            {clickable && (
+              <rect
+                x="0"
+                y={cy - rowH / 2}
+                width={W}
+                height={rowH}
+                rx="4"
+                fill="transparent"
+                className="row-hit"
+              />
+            )}
             <text
               x={labelWidth - 8}
               y={cy + 4}
               textAnchor="end"
               className="label"
             >
-              {translateCountry(origin)}
+              {label}
             </text>
             {rows
               .filter((r) => r.row === origin && r.t > 0)
@@ -291,7 +358,12 @@ function OriginRoastChart({ cross }) {
 const ROAST_NOTE =
   "焙煎度が書かれた豆（全体の約4割）の中での値。チョコ系が多い店ほど焙煎度を書いているため、全体の割合としては偏っている。";
 
-export default function FlavorDetail({ data, attributes, node }) {
+export default function FlavorDetail({
+  data,
+  attributes,
+  node,
+  onSelectOrigin,
+}) {
   const stats = useMemo(() => {
     if (!node) return null;
     return {
@@ -327,7 +399,11 @@ export default function FlavorDetail({ data, attributes, node }) {
   const originChart = (
     <section className="flavor-detail-block">
       <h3>産地ごと</h3>
-      <BagChart rows={originRows} base={stats.origin.base} />
+      <BagChart
+        rows={originRows}
+        base={stats.origin.base}
+        onSelectRow={onSelectOrigin}
+      />
     </section>
   );
   const roastChart = (
@@ -351,7 +427,7 @@ export default function FlavorDetail({ data, attributes, node }) {
         </span>
         {ROAST_NOTE}
       </p>
-      <OriginRoastChart cross={stats.cross} />
+      <OriginRoastChart cross={stats.cross} onSelectOrigin={onSelectOrigin} />
     </section>
   );
   const primary =
@@ -416,6 +492,7 @@ export default function FlavorDetail({ data, attributes, node }) {
       </details>
       <p className="flavor-detail-note">
         点は10杯中何杯、横線は95%の範囲、点線は全体の平均。薄い行は確かでない値です。
+        {onSelectOrigin && "産地を押すと早見表でその産地の傾向が出ます。"}
       </p>
     </div>
   );
